@@ -1,0 +1,199 @@
+@extends('layouts.dosen')
+
+@section('judul_halaman', 'Profil & Pengaturan Akun Dosen')
+
+@section('konten')
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Profil & Keamanan Akun Dosen</h4>
+            <p class="text-muted small mb-0">
+                Perbarui identitas akademik Anda (otomatis tercantum pada laporan cetak & Excel rekap nilai) serta pengaturan kata sandi.
+            </p>
+        </div>
+        <a href="{{ route('dosen.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-3 fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i>Kembali ke Dashboard
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {{-- Kartu 1: Informasi Profil & Identitas Akademik --}}
+        <div class="col-lg-7">
+            <div class="kartu-panel p-4 h-100">
+                <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0"
+                         style="width: 56px; height: 56px;">
+                        {{ strtoupper(mb_substr($dosen->nama, 0, 1)) }}
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ $dosen->nama }}</h5>
+                        <div class="small text-muted">
+                            Dosen Pengampu • Mengampu <strong>{{ $daftarKelas->count() }} Kelas</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <form action="{{ route('dosen.profil.perbarui') }}" method="POST">
+                    @csrf
+                    @method('PUT')
+
+                    <div class="mb-3">
+                        <label for="nama" class="form-label fw-semibold">
+                            Nama Lengkap & Gelar Akademik <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               id="nama"
+                               name="nama"
+                               class="form-control @error('nama') is-invalid @enderror"
+                               value="{{ old('nama', $dosen->nama) }}"
+                               placeholder="Contoh: Dr. Budi Santoso, M.Pd."
+                               required>
+                        @error('nama')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="form-text">
+                            Nama ini ditampilkan pada kop dan kolom tanda tangan saat mencetak atau mengunduh rekap nilai.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nim_nip" class="form-label fw-semibold">
+                            NIP / NIDN
+                        </label>
+                        <input type="text"
+                               id="nim_nip"
+                               name="nim_nip"
+                               class="form-control @error('nim_nip') is-invalid @enderror"
+                               value="{{ old('nim_nip', $dosen->nim_nip) }}"
+                               placeholder="Contoh: 198501012010011001">
+                        @error('nim_nip')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="form-text">
+                            Opsional. Jika diisi, NIP akan dicantumkan di bawah nama dosen pada lembar cetak rekap nilai.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="email" class="form-label fw-semibold">
+                            Alamat Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               class="form-control @error('email') is-invalid @enderror"
+                               value="{{ old('email', $dosen->email) }}"
+                               required>
+                        @error('email')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="d-flex justify-content-end pt-2 border-top">
+                        <button type="submit" class="btn btn-primary rounded-3 fw-semibold px-4">
+                            <i class="bi bi-check-circle-fill me-1"></i>Simpan Perubahan Profil
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- Kartu 2: Ubah Kata Sandi --}}
+        <div class="col-lg-5">
+            <div class="kartu-panel p-4 h-100">
+                <h6 class="fw-bold mb-1">
+                    <i class="bi bi-shield-lock-fill text-primary me-1"></i>Ubah Kata Sandi
+                </h6>
+                <p class="small text-muted pb-3 mb-3 border-bottom">
+                    Gunakan kombinasi minimal 8 karakter untuk menjaga keamanan akun dosen Anda.
+                </p>
+
+                <form action="{{ route('dosen.profil.kata_sandi') }}" method="POST">
+                    @csrf
+                    @method('PUT')
+
+                    <div class="mb-3">
+                        <label for="kata_sandi_lama" class="form-label fw-semibold">
+                            Kata Sandi Saat Ini <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="password"
+                                   id="kata_sandi_lama"
+                                   name="kata_sandi_lama"
+                                   class="form-control @error('kata_sandi_lama') is-invalid @enderror"
+                                   required>
+                            <button type="button" class="btn btn-outline-secondary toggle-sandi" data-target="kata_sandi_lama" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            @error('kata_sandi_lama')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="kata_sandi_baru" class="form-label fw-semibold">
+                            Kata Sandi Baru <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="password"
+                                   id="kata_sandi_baru"
+                                   name="kata_sandi_baru"
+                                   class="form-control @error('kata_sandi_baru') is-invalid @enderror"
+                                   minlength="8"
+                                   required>
+                            <button type="button" class="btn btn-outline-secondary toggle-sandi" data-target="kata_sandi_baru" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            @error('kata_sandi_baru')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="kata_sandi_baru_confirmation" class="form-label fw-semibold">
+                            Konfirmasi Kata Sandi Baru <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="password"
+                                   id="kata_sandi_baru_confirmation"
+                                   name="kata_sandi_baru_confirmation"
+                                   class="form-control"
+                                   minlength="8"
+                                   required>
+                            <button type="button" class="btn btn-outline-secondary toggle-sandi" data-target="kata_sandi_baru_confirmation" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-grid pt-2 border-top">
+                        <button type="submit" class="btn btn-dark rounded-3 fw-semibold">
+                            <i class="bi bi-key-fill me-1"></i>Perbarui Kata Sandi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('.toggle-sandi').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const input = document.getElementById(this.dataset.target);
+            const ikon = this.querySelector('i');
+            if (!input || !ikon) return;
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                ikon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = 'password';
+                ikon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        });
+    });
+</script>
+@endpush

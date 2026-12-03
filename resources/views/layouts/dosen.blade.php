@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('judul_halaman', 'Panel Dosen') - Aljabar Linear OBE</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .sidebar-dosen {
+            width: 265px;
+            min-height: 100vh;
+            background: #0f172a;
+            color: #e2e8f0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1030;
+        }
+        .sidebar-dosen .nav-link {
+            color: #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.15s ease;
+        }
+        .sidebar-dosen .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+        .sidebar-dosen .nav-link.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .konten-utama-dosen {
+            margin-left: 265px;
+            padding: 24px 28px;
+        }
+        .kartu-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        @media (max-width: 991.98px) {
+            .sidebar-dosen {
+                position: static;
+                width: 100%;
+                min-height: auto;
+            }
+            .konten-utama-dosen {
+                margin-left: 0;
+                padding: 16px;
+            }
+        }
+        @media print {
+            .sidebar-dosen, .no-print {
+                display: none !important;
+            }
+            .konten-utama-dosen {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            .kartu-panel {
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+
+        .konten-pertanyaan-detail {
+            font-size: 0.96rem;
+            line-height: 1.65;
+            color: #1e293b;
+        }
+        .konten-pertanyaan-detail p {
+            margin-bottom: 0.75rem;
+        }
+        .konten-pertanyaan-detail p:last-child {
+            margin-bottom: 0;
+        }
+        .konten-pertanyaan-detail mjx-container[display="true"] {
+            margin: 0.85rem 0 !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+    </style>
+</head>
+<body>
+    {{-- Sidebar Navigasi Dosen --}}
+    <aside class="sidebar-dosen d-flex flex-column justify-content-between p-3 no-print">
+        <div>
+            <div class="px-2 py-3 border-bottom border-secondary border-opacity-25 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">
+                        OBE
+                    </div>
+                    <div>
+                        <div class="fw-bold text-white lh-sm">Panel Dosen</div>
+                        <div class="small text-secondary" style="font-size: 0.75rem;">OBEdu</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav flex-column gap-1">
+                <a href="{{ route('dosen.dashboard') }}"
+                   class="nav-link {{ request()->routeIs('dosen.dashboard') ? 'active' : '' }}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard & Kelas</span>
+                </a>
+                <a href="{{ route('dosen.bank_soal.index') }}"
+                   class="nav-link {{ request()->routeIs('dosen.bank_soal.*') ? 'active' : '' }}">
+                    <i class="bi bi-journal-code"></i>
+                    <span>Kelola Bank Soal</span>
+                </a>
+                <a href="{{ route('dosen.penilaian.index') }}"
+                   class="nav-link {{ request()->routeIs('dosen.penilaian.*') ? 'active' : '' }}">
+                    <i class="bi bi-clipboard2-data"></i>
+                    <span>Rekap & Koreksi Nilai</span>
+                </a>
+                <a href="{{ route('dosen.profil') }}"
+                   class="nav-link {{ request()->routeIs('dosen.profil*') ? 'active' : '' }}">
+                    <i class="bi bi-person-gear me-2"></i>Profil & Akun
+                </a>
+            </nav>
+        </div>
+
+        <div class="pt-3 border-top border-secondary border-opacity-25">
+            <div class="px-2 mb-3">
+                <div class="small text-secondary">Masuk sebagai Dosen:</div>
+                <div class="fw-semibold text-white text-truncate">{{ auth()->user()->nama }}</div>
+            </div>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-outline-light btn-sm w-100 rounded-3">
+                    <i class="bi bi-box-arrow-left me-1"></i>Keluar
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    {{-- Konten Utama --}}
+    <main class="konten-utama-dosen">
+        @if (session('sukses'))
+            <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3 no-print" role="alert">
+                <i class="bi bi-check-circle-fill me-1"></i>{{ session('sukses') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+
+        @if (session('peringatan'))
+            <div class="alert alert-warning alert-dismissible fade show rounded-3 mb-3 no-print" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ session('peringatan') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger rounded-3 mb-3 no-print">
+                <ul class="mb-0 small">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @yield('konten')
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @stack('scripts')
+</body>
+</html>
