@@ -89,7 +89,7 @@
                                 <div class="d-flex flex-column gap-2 ms-md-4">
                                     <label class="border rounded-3 p-3 d-flex align-items-center gap-3 bg-light" style="cursor: pointer;">
                                         <input type="radio"
-                                               class="form-check-input mt-0 flex-shrink-0 radio-refleksi-kondisional"
+                                               class="form-check-input mt-0 radio-refleksi-kondisional"
                                                name="refleksi_terstruktur[{{ $nomor }}][pilihan]"
                                                value="ya"
                                                data-target="wadah-uraian-refleksi-{{ $nomor }}"
@@ -101,7 +101,7 @@
 
                                     <label class="border rounded-3 p-3 d-flex align-items-center gap-3 bg-light" style="cursor: pointer;">
                                         <input type="radio"
-                                               class="form-check-input mt-0 flex-shrink-0 radio-refleksi-kondisional"
+                                               class="form-check-input mt-0 radio-refleksi-kondisional"
                                                name="refleksi_terstruktur[{{ $nomor }}][pilihan]"
                                                value="tidak"
                                                data-target="wadah-uraian-refleksi-{{ $nomor }}"

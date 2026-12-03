@@ -37,12 +37,12 @@
                 overflow-x: auto;
                 overflow-y: hidden;
             }
-        }
-        .wadah-geogebra > iframe {
-            display: block;
-            width: 100%;
-            height: 360px;
-            border: 0;
+            .wadah-geogebra > iframe {
+                display: block;
+                width: 100%;
+                height: 360px;
+                border: 0;
+            }
         }
     </style>
 
@@ -501,10 +501,7 @@
         segmen2.querySelectorAll('.wadah-geogebra[data-ggb-id]').forEach(wadah => {
             const materialId = wadah.dataset.ggbId;
             const targetId = 'ggb-' + materialId;
-            const lebarTersedia = Math.floor(wadah.clientWidth);
-            const lebarWadah = window.matchMedia('(max-width: 767.98px)').matches
-                ? Math.max(1, lebarTersedia)
-                : Math.max(320, Math.floor(wadah.getBoundingClientRect().width));
+            const lebarWadah = Math.max(320, Math.floor(wadah.getBoundingClientRect().width));
 
             wadah.addEventListener('pointerdown', () => {
                 blokirFokusGeoGebra = false;
