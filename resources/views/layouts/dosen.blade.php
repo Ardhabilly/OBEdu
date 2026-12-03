@@ -56,10 +56,12 @@
                 width: 265px;
                 height: 100vh;
                 height: 100dvh;
+                display: flex;
+                flex-direction: column;
                 z-index: 1030;
             }
             .sidebar-dosen > .offcanvas-body {
-                height: 100%;
+                flex: 1 1 auto;
             }
         }
         .sidebar-dosen .nav-link {
@@ -151,26 +153,23 @@
     </header>
     <aside class="offcanvas-lg offcanvas-start sidebar-dosen no-print" id="sidebar-dosen"
            tabindex="-1" aria-labelledby="judul-sidebar-dosen">
-        <div class="offcanvas-header border-bottom border-secondary">
-            <h2 class="offcanvas-title h5 mb-0" id="judul-sidebar-dosen">Menu Dosen</h2>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+        <div class="offcanvas-header d-flex flex-shrink-0 border-bottom border-secondary border-opacity-25">
+            <div class="d-flex align-items-center gap-2">
+                <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 38px; height: 38px;" aria-hidden="true">
+                    OBE
+                </div>
+                <div>
+                    <h2 class="offcanvas-title h6 fw-bold text-white lh-sm mb-0" id="judul-sidebar-dosen">OBEdu</h2>
+                    <div class="small text-white-50" style="font-size: 0.75rem;">Panel Dosen</div>
+                </div>
+            </div>
+            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas"
                     data-bs-target="#sidebar-dosen" aria-label="Tutup menu"></button>
         </div>
         <div class="offcanvas-body">
             <div>
-                <div class="px-2 py-3 border-bottom border-secondary border-opacity-25 mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">
-                            OBE
-                        </div>
-                        <div>
-                            <div class="fw-bold text-white lh-sm">Panel Dosen</div>
-                            <div class="small text-secondary" style="font-size: 0.75rem;">OBEdu</div>
-                        </div>
-                    </div>
-                </div>
-
-                <nav class="nav flex-column gap-1">
+                <div class="small fw-bold text-uppercase text-white-50 px-2 mb-2" style="font-size: 0.72rem; letter-spacing: 0.04em;">Navigasi</div>
+                <nav class="nav flex-column gap-1" aria-label="Navigasi dosen">
                     <a href="{{ route('dosen.dashboard') }}"
                        class="nav-link {{ request()->routeIs('dosen.dashboard') ? 'active' : '' }}">
                         <i class="bi bi-speedometer2"></i>

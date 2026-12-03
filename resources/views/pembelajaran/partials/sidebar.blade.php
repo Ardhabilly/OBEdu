@@ -25,7 +25,7 @@
 
     <!-- Daftar Bab & Subbab (Dropdown Collapse) -->
     <div class="small fw-bold text-uppercase text-muted px-2 mb-2" style="font-size: 0.72rem; letter-spacing: 0.04em;">
-        Daftar Materi OBE
+        Materi Pembelajaran
     </div>
 
     @foreach ($daftarBab as $babItem)
@@ -109,7 +109,7 @@
     <!-- MODE PORTAL (Dashboard, Kelas, Nilai Saya): Daftar Materi OBE Disembunyikan -->
     <div class="mb-3">
         <div class="small fw-bold text-uppercase text-muted px-2 mb-2" style="font-size: 0.72rem; letter-spacing: 0.04em;">
-            Menu Utama
+            Navigasi
         </div>
         <a href="{{ route('mahasiswa.dashboard') }}"
            class="nav-subbab {{ request()->routeIs('mahasiswa.dashboard') ? 'aktif' : '' }}">

@@ -396,7 +396,7 @@
             <aside class="offcanvas-md offcanvas-start col-lg-3 col-md-4 p-md-3 sidebar-kurikulum"
                    id="sidebar-kurikulum" tabindex="-1" aria-labelledby="judul-sidebar-kurikulum">
                 <div class="offcanvas-header border-bottom">
-                    <h2 class="offcanvas-title h5 mb-0" id="judul-sidebar-kurikulum">Menu Pembelajaran</h2>
+                    <h2 class="offcanvas-title h5 fw-bold mb-0" id="judul-sidebar-kurikulum" style="color: var(--obe-primary);">OBEdu</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
                             data-bs-target="#sidebar-kurikulum" aria-label="Tutup menu"></button>
                 </div>
