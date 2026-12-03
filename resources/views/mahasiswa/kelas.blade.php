@@ -20,6 +20,13 @@
             margin-left: 0 !important;
             border-radius: var(--bs-border-radius-lg) !important;
         }
+        .obe-gabung-kelas > .form-control {
+            font-size: 1rem;
+            min-height: 44px;
+        }
+        .obe-gabung-kelas > .btn {
+            min-height: 44px;
+        }
     }
 </style>
 @endpush
@@ -108,8 +115,9 @@
             </p>
             <form action="{{ route('mahasiswa.gabung_kelas') }}" method="POST" class="mx-auto" style="max-width: 400px;">
                 @csrf
+                <label for="token_kelas" class="form-label fw-semibold d-block text-start">Token Kelas</label>
                 <div class="input-group input-group-lg obe-gabung-kelas">
-                    <input type="text" name="token_kelas" class="form-control text-center fw-bold text-uppercase" placeholder="Masukkan Token Kelas" aria-label="Token kelas" required>
+                    <input type="text" id="token_kelas" name="token_kelas" class="form-control text-center fw-bold text-uppercase" placeholder="ALJ-2026-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
                     <button type="submit" class="btn btn-indigo px-4">Gabung</button>
                 </div>
             </form>
