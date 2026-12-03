@@ -6,6 +6,8 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@include('pembelajaran.partials.responsif_bab1')
+
 @section('konten')
     <style>
         .kotak-rangkuman-modul {
@@ -13,6 +15,13 @@
             border-radius: 16px;
             background-color: #ffffff;
             padding: 24px 28px;
+        }
+        @media (max-width: 767.98px) {
+            .kotak-rangkuman-modul {
+                padding: 1rem;
+                min-width: 0;
+                overflow-x: auto;
+            }
         }
     </style>
 

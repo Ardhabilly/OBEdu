@@ -6,6 +6,8 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@include('pembelajaran.partials.responsif_bab1')
+
 @section('konten')
     <style>
         .kartu-drag-persamaan {
@@ -60,6 +62,21 @@
             color: #1e293b;
             padding: 12px 20px;
             font-weight: 700;
+        }
+        @media (max-width: 767.98px) {
+            #bank-kartu-persamaan {
+                min-height: 88px !important;
+            }
+            .zona-drop-persamaan {
+                min-height: 96px;
+            }
+            .kartu-drag-persamaan {
+                min-height: 44px;
+                cursor: pointer;
+            }
+            #bilah-simbol-akt11 .btn {
+                min-width: 44px;
+            }
         }
     </style>
 
@@ -162,7 +179,7 @@
                     <div class="p-4">
                         <p class="mb-3">
                             Tentukan persamaan-persamaan berikut ke dalam bentuk linear atau non-linear. Tarik (<em>drag</em>) setiap persamaan dan letakkan (<em>drop</em>) pada kotak yang tepat.
-                            <span class="text-muted small d-block mt-1">(Tips: Anda juga dapat mengklik kartu persamaan lalu mengklik kotak tujuan.)</span>
+                            <span class="text-muted small d-block mt-1">(Tips: Sentuh atau klik kartu persamaan, lalu sentuh kotak tujuan. Untuk memindahkan kembali, pilih kartu lalu sentuh ruang kosong pada daftar persamaan.)</span>
                         </p>
 
                         <div class="row g-3">
@@ -170,23 +187,23 @@
                             <div class="col-lg-4">
                                 <div class="fw-bold small text-secondary mb-2">Daftar Persamaan:</div>
                                 <div id="bank-kartu-persamaan" class="d-flex flex-column gap-2 p-2 rounded-4 border bg-light" style="min-height: 275px;"
-                                     ondragover="izinkanDrop(event)" ondrop="jatuhkanKeBank(event)">
-                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-1" data-kategori="linear" ondragstart="mulaiDrag(event)" onclick="pilihKartuKlik(this)">
+                                     ondragover="izinkanDrop(event)" ondrop="jatuhkanKeBank(event)" onclick="klikZonaTujuan(this)">
+                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-1" data-kategori="linear" ondragstart="mulaiDrag(event)" onclick="event.stopPropagation(); pilihKartuKlik(this)">
                                         \(x + 5y - \sqrt{2}z = 1\)
                                     </div>
-                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-2" data-kategori="nonlinear" ondragstart="mulaiDrag(event)" onclick="pilihKartuKlik(this)">
+                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-2" data-kategori="nonlinear" ondragstart="mulaiDrag(event)" onclick="event.stopPropagation(); pilihKartuKlik(this)">
                                         \(x + 3y + xz = 2\)
                                     </div>
-                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-3" data-kategori="linear" ondragstart="mulaiDrag(event)" onclick="pilihKartuKlik(this)">
+                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-3" data-kategori="linear" ondragstart="mulaiDrag(event)" onclick="event.stopPropagation(); pilihKartuKlik(this)">
                                         \(x = -7y + 3z\)
                                     </div>
-                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-4" data-kategori="nonlinear" ondragstart="mulaiDrag(event)" onclick="pilihKartuKlik(this)">
+                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-4" data-kategori="nonlinear" ondragstart="mulaiDrag(event)" onclick="event.stopPropagation(); pilihKartuKlik(this)">
                                         \(x^{-2} + y + 8z = 5\)
                                     </div>
-                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-5" data-kategori="nonlinear" ondragstart="mulaiDrag(event)" onclick="pilihKartuKlik(this)">
+                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-5" data-kategori="nonlinear" ondragstart="mulaiDrag(event)" onclick="event.stopPropagation(); pilihKartuKlik(this)">
                                         \(x^{3/5} - 2y + z = 4\)
                                     </div>
-                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-6" data-kategori="linear" ondragstart="mulaiDrag(event)" onclick="pilihKartuKlik(this)">
+                                    <div class="kartu-drag-persamaan" draggable="true" id="drag-eq-6" data-kategori="linear" ondragstart="mulaiDrag(event)" onclick="event.stopPropagation(); pilihKartuKlik(this)">
                                         \(3x_1 - 2x_2 - 1x_3 + x_4 = 9\)
                                     </div>
                                 </div>

@@ -6,6 +6,8 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@include('pembelajaran.partials.responsif_bab1')
+
 @section('konten')
     <style>
         .box-aktivitas-modul {
@@ -119,6 +121,63 @@
             column-gap: 6px;
             row-gap: 6px;
             white-space: nowrap;
+        }
+        @media (max-width: 767.98px) {
+            .wadah-matriks-input {
+                flex: 0 0 auto;
+                width: max-content;
+            }
+            .wadah-matriks-input > .d-flex {
+                flex-wrap: nowrap;
+            }
+            .sel-input-matriks,
+            .sel-tetap-matriks {
+                flex: 0 0 44px;
+                width: 44px;
+                min-width: 44px;
+                height: 44px;
+            }
+            .wadah-matriks-input > .sel-input-matriks,
+            .wadah-matriks-input > .sel-tetap-matriks {
+                flex: 0 0 auto;
+            }
+            .garis-pemisah-aug {
+                flex-shrink: 0;
+                height: 44px;
+            }
+            .input-langkah-spl {
+                width: 54px;
+                height: 44px;
+                font-size: 1rem;
+            }
+            .obe-scroll-rumus,
+            .obe-scroll-matriks {
+                min-width: 0;
+                max-width: 100%;
+                overflow-x: auto;
+                text-align: left !important;
+            }
+            .obe-scroll-matriks > * {
+                flex-shrink: 0;
+            }
+            .obe-scroll-matriks.d-flex {
+                flex-wrap: nowrap !important;
+            }
+            .obe-matriks-latihan {
+                min-width: 0;
+                max-width: 100%;
+                overflow-x: auto;
+            }
+            .obe-matriks-latihan > .bg-white,
+            .obe-matriks-latihan > .overflow-auto {
+                min-width: 0;
+                max-width: 100%;
+            }
+            .kotak-rumus-abu {
+                max-width: 100%;
+                overflow-x: auto;
+                padding-inline: .75rem;
+            }
         }
     </style>
 
@@ -242,7 +301,7 @@
                                     <p class="small mb-3">
                                         Sekarang, giliran Anda! Eliminasi variabel \(y\) menggunakan hasil persamaan baru (Persamaan 4 dan Persamaan 5). Ketikkan hasil perhitungan Anda pada kotak yang tersedia.
                                     </p>
-                                    <div class="bg-white border rounded-3 p-3 text-center small">
+                                    <div class="bg-white border rounded-3 p-3 text-center small obe-scroll-rumus">
                                         <div class="grid-eliminasi-spl pe-3">
                                             <div class="text-end">\(4x + y\)</div>
                                             <div class="text-center">\(=\)</div>
@@ -281,7 +340,7 @@
                                     <p class="small mb-2">
                                         Pertama-tama setelah nilai \(x\) diketahui, lakukan substitusi mundur untuk menemukan nilai \(y\) dan \(z\). Pertama, substitusikan nilai \(x\) ke Persamaan 5:
                                     </p>
-                                    <div class="bg-white border rounded-3 p-3 text-center small mb-3">
+                                    <div class="bg-white border rounded-3 p-3 text-center small mb-3 obe-scroll-rumus">
                                         <div class="grid-substitusi-spl">
                                             <div class="text-end">\(x + y\)</div>
                                             <div class="text-center">\(=\)</div>
@@ -310,7 +369,7 @@
                                     <p class="small mb-2">
                                         Kedua, substitusikan nilai \(x\) dan \(y\) ke salah satu persamaan awal (misalnya Persamaan 2) untuk mencari \(z\):
                                     </p>
-                                    <div class="bg-white border rounded-3 p-3 text-center small overflow-x-auto">
+                                    <div class="bg-white border rounded-3 p-3 text-center small overflow-x-auto obe-scroll-rumus">
                                         <div class="grid-substitusi-spl">
                                             <div class="text-end">\(x - y - z\)</div>
                                             <div class="text-center">\(=\)</div>
@@ -411,7 +470,7 @@
                         </div>
                         <p class="mb-3">Tentukan matriks koefisien \(A\) dari sistem persamaan di atas dengan melengkapi isian elemen-elemen matriks yang kosong berikut ini:</p>
 
-                        <div class="d-flex align-items-center gap-2 overflow-auto py-1">
+                        <div class="d-flex align-items-center gap-2 overflow-auto py-1 obe-scroll-matriks">
                             <span class="fw-bold">\(A =\)</span>
                             <div class="wadah-matriks-input">
                                 <div class="d-flex gap-1">
@@ -461,7 +520,7 @@
                     <div class="p-4">
                         <p class="mb-3">Lengkapi struktur persamaan \(Ax = b\) di bawah ini berdasarkan sistem persamaan yang sedang kita kerjakan.</p>
 
-                        <div class="d-flex flex-wrap align-items-start gap-2 overflow-auto py-1">
+                        <div class="d-flex flex-wrap align-items-start gap-2 overflow-auto py-1 obe-scroll-matriks">
                             {{-- Matriks A --}}
                             <div class="text-center">
                                 <div class="wadah-matriks-input">
@@ -545,7 +604,7 @@
                         <div class="fw-bold mb-3">1. Tentukan matriks yang diperbesar untuk masing-masing sistem persamaan linear berikut ini:</div>
                         <div class="d-flex flex-column gap-3 mb-5">
                             {{-- 1a --}}
-                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3">
+                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3 obe-matriks-latihan">
                                 <span class="fw-bold">a)</span>
                                 <div class="bg-white border rounded-3 px-3 py-2 small">
                                     $$\begin{array}{rcrcr} 3x & - & 2y & = & -1 \\ 4x & + & 5y & = & 3 \\ 7x & + & 3y & = & 2 \end{array}$$
@@ -574,7 +633,7 @@
                             </div>
 
                             {{-- 1b --}}
-                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3">
+                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3 obe-matriks-latihan">
                                 <span class="fw-bold">b)</span>
                                 <div class="bg-white border rounded-3 px-3 py-2 small">
                                     $$\begin{array}{rcrcrcr} 2x & & & + & 2z & = & 1 \\ 3x & - & 2y & + & 4z & = & -1 \\ 6x & + & y & - & z & = & 0 \end{array}$$
@@ -606,7 +665,7 @@
                             </div>
 
                             {{-- 1c --}}
-                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3">
+                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3 obe-matriks-latihan">
                                 <span class="fw-bold">c)</span>
                                 <div class="bg-white border rounded-3 px-3 py-2 small">
                                     $$\begin{array}{rcrcrcr} 2x & + & 3y & - & z & = & 5 \\ 4x & - & y & + & 2z & = & -1 \\ -x & + & 2y & + & 3z & = & 4 \end{array}$$
@@ -638,13 +697,13 @@
                             </div>
 
                             {{-- 1d --}}
-                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3">
+                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3 obe-matriks-latihan">
                                 <span class="fw-bold">d)</span>
                                 <div class="bg-white border rounded-3 px-3 py-2 small">
                                     $$\begin{array}{rcrcrcrcrcr} v & + & 2w & & & - & y & + & 2z & = & 1 \\ & & 3w & + & x & & & - & z & = & 2 \\ & & & & x & + & 7y & & & = & 1 \end{array}$$
                                 </div>
                                 <span class="fw-bold fs-5">\(\longrightarrow\)</span>
-                                <div class="overflow-auto">
+                                <div class="overflow-auto obe-scroll-matriks">
                                     <div class="wadah-matriks-input">
                                         <div class="d-flex align-items-center gap-1">
                                             <input type="text" id="l14c-1d-11" class="form-control form-control-sm sel-input-matriks" placeholder="...">
@@ -678,7 +737,7 @@
                             </div>
 
                             {{-- 1e --}}
-                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3">
+                            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap align-items-center gap-3 obe-matriks-latihan">
                                 <span class="fw-bold">e)</span>
                                 <div class="bg-white border rounded-3 px-3 py-2 small">
                                     $$\begin{array}{rcrcrcr} x & & & & & = & 1 \\ & & y & & & = & 2 \\ & & & & z & = & 3 \end{array}$$
@@ -833,7 +892,7 @@
                                     \end{array}$$
                                 </div>
                                 <p class="mb-2">Nyatakan sistem persamaan linear di atas ke dalam bentuk persamaan matriks standar \(Ax = b\). Lengkapilah elemen matriks di bawah ini!</p>
-                                <div class="d-flex flex-wrap align-items-center gap-2 overflow-auto py-1">
+                                <div class="d-flex flex-wrap align-items-center gap-2 overflow-auto py-1 obe-scroll-matriks">
                                     <div class="wadah-matriks-input">
                                         <div class="d-flex gap-1">
                                             <input type="text" id="akt14-1a-11" class="form-control form-control-sm sel-input-matriks" placeholder="...">
@@ -876,7 +935,7 @@
                                     \end{array}$$
                                 </div>
                                 <p class="mb-2">Ubah sistem persamaan linear di atas menjadi matriks yang diperbesar dengan melengkapi elemen matriks di bawah ini!</p>
-                                <div class="overflow-auto py-1">
+                                <div class="overflow-auto py-1 obe-scroll-matriks">
                                     <div class="wadah-matriks-input">
                                         <div class="d-flex align-items-center gap-1">
                                             <input type="text" id="akt14-2-11" class="form-control form-control-sm sel-input-matriks" placeholder="...">

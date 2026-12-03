@@ -6,6 +6,8 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@include('pembelajaran.partials.responsif_bab1')
+
 @section('konten')
     <style>
         .box-aktivitas-modul {
@@ -24,6 +26,23 @@
             width: 72px;
             text-align: center;
             font-weight: 600;
+        }
+        @media (max-width: 767.98px) {
+            .obe-koefisien-grid > div {
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: .25rem;
+            }
+            .obe-koefisien-grid .form-control {
+                width: 100% !important;
+            }
+        }
+        @media (max-width: 359.98px) {
+            .obe-koefisien-grid > div {
+                width: 50%;
+            }
         }
     </style>
 
@@ -148,7 +167,7 @@
                                         </li>
                                         <li>
                                             Tentukan lokasi koefisien (\(a_{ij}\)):
-                                            <div class="row g-2 mt-1">
+                                            <div class="row g-2 mt-1 obe-koefisien-grid">
                                                 <div class="col-4">\(a_{11} =\) <input type="text" id="latA-a11" class="form-control form-control-sm d-inline-block" style="width: 48px; text-align:center;" placeholder="..."></div>
                                                 <div class="col-4">\(a_{12} =\) <input type="text" id="latA-a12" class="form-control form-control-sm d-inline-block" style="width: 48px; text-align:center;" placeholder="..."></div>
                                                 <div class="col-4">\(a_{13} =\) <input type="text" id="latA-a13" class="form-control form-control-sm d-inline-block" style="width: 48px; text-align:center;" placeholder="..."></div>
@@ -211,7 +230,7 @@
                                         </li>
                                         <li>
                                             Tentukan lokasi koefisien (\(a_{ij}\)):
-                                            <div class="row g-2 mt-1">
+                                            <div class="row g-2 mt-1 obe-koefisien-grid">
                                                 <div class="col-4">\(a_{11} =\) <input type="text" id="latB-a11" class="form-control form-control-sm d-inline-block" style="width: 48px; text-align:center;" placeholder="..."></div>
                                                 <div class="col-4">\(a_{12} =\) <input type="text" id="latB-a12" class="form-control form-control-sm d-inline-block" style="width: 48px; text-align:center;" placeholder="..."></div>
                                                 <div class="col-4">\(a_{13} =\) <input type="text" id="latB-a13" class="form-control form-control-sm d-inline-block" style="width: 48px; text-align:center;" placeholder="..."></div>

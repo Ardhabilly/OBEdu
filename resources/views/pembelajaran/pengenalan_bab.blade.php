@@ -6,6 +6,10 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@if ((int) $bab->nomor_bab === 1)
+    @include('pembelajaran.partials.responsif_bab1')
+@endif
+
 @section('konten')
     <style>
         .kurung-matriks-sim {
@@ -97,6 +101,30 @@
             font-size: 0.9rem;
             color: #1e293b;
         }
+        @media (max-width: 767.98px) {
+            .obe-simulasi-bab1 .obe-scroll-spl {
+                max-width: 100%;
+                min-width: 0;
+                overflow-x: auto;
+            }
+            .obe-simulasi-bab1 .baris-grid-spl {
+                width: max-content;
+                grid-template-columns: 28px 44px 13px 16px 44px 13px 16px 44px 13px 16px 44px;
+            }
+            .obe-simulasi-bab1 .input-sim-spl,
+            .obe-simulasi-bab1 .koef-tetap-spl,
+            .obe-simulasi-bab1 .konstanta-tetap-spl {
+                width: 44px;
+                height: 44px;
+                font-size: 1rem;
+            }
+            .obe-simulasi-bab1 .obe-scroll-matriks-sim {
+                justify-content: flex-start !important;
+            }
+            .obe-simulasi-bab1 .obe-scroll-matriks-sim > * {
+                flex-shrink: 0;
+            }
+        }
     </style>
 
     <div class="kartu-materi">
@@ -171,7 +199,7 @@
                 </div>
 
                 {{-- Simulasi Interaktif SPL ke Matriks --}}
-                <div class="border border-primary-subtle rounded-4 p-4 mb-4" style="background-color: #f8fafc;">
+                <div class="border border-primary-subtle rounded-4 p-4 mb-4 obe-simulasi-bab1" style="background-color: #f8fafc;">
                     <h6 class="fw-bold text-primary mb-2">
                         <i class="bi bi-cpu-fill me-1"></i>Eksplorasi Interaktif: Transformasi SPL ke Bentuk Matriks
                     </h6>
@@ -196,7 +224,7 @@
                                         Tuliskan model Sistem Persamaan Linear pada kotak isian berikut:
                                     </div>
 
-                                    <div class="d-flex flex-column gap-2">
+                                    <div class="d-flex flex-column gap-2 obe-scroll-spl">
                                         {{-- Persamaan (1) --}}
                                         <div class="baris-grid-spl">
                                             <span class="badge bg-light text-dark border px-1">(1)</span>
@@ -265,7 +293,7 @@
                                     Jadi berdasarkan angka yang Anda masukkan pada persamaan di samping, representasi matriks transaksinya dituliskan seperti ini:
                                 </div>
 
-                                <div class="d-flex flex-nowrap justify-content-center align-items-center gap-2 overflow-auto py-2">
+                                <div class="d-flex flex-nowrap justify-content-center align-items-center gap-2 overflow-auto py-2 obe-scroll-matriks-sim">
                                     {{-- Matriks Koefisien A --}}
                                     <div class="kurung-matriks-sim">
                                         <div class="d-flex gap-1">
