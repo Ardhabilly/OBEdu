@@ -76,11 +76,25 @@
             font-size: 0.85rem;
         }
 
-        /* Sidebar Kurikulum Sticky */
+        /* Sidebar: offcanvas pada mobile, sticky pada tablet dan desktop */
         .sidebar-kurikulum {
-            background-color: var(--obe-surface);
+            --bs-offcanvas-width: min(360px, 90vw);
+            background-color: var(--obe-surface) !important;
             border-right: 1px solid var(--obe-border);
-            transition: all 0.25s ease;
+        }
+
+        #area-utama-materi {
+            min-width: 0;
+        }
+
+        #area-utama-materi img {
+            max-width: 100%;
+        }
+
+        #area-utama-materi mjx-container[display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
         }
 
         @media (min-width: 768px) {
@@ -88,7 +102,30 @@
                 position: sticky;
                 top: 62px;
                 height: calc(100vh - 62px);
+                height: calc(100dvh - 62px);
                 overflow-y: auto;
+                align-self: start;
+            }
+            .sidebar-kurikulum > .offcanvas-body {
+                display: block;
+                padding: 0;
+                overflow: visible;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .navbar-obe .btn-toggle-nav {
+                min-width: 44px;
+                min-height: 44px;
+            }
+            .sidebar-kurikulum .nav-subbab {
+                min-height: 44px;
+            }
+            .header-materi {
+                padding: 1rem;
+            }
+            .banner-bab {
+                padding: 1.25rem 1rem;
             }
         }
 
@@ -290,13 +327,19 @@
     <nav class="navbar navbar-expand-lg navbar-dark navbar-obe shadow-sm sticky-top">
         <div class="container-fluid px-3 px-md-4">
             <div class="d-flex align-items-center">
-                <button type="button" class="btn btn-toggle-nav me-3" id="btn-toggle-sidebar" title="Sembunyikan Sidebar">
-                    <i class="bi bi-layout-sidebar-inset fs-5"></i>
+                <button type="button" class="btn btn-toggle-nav me-2 d-md-none"
+                        data-bs-toggle="offcanvas" data-bs-target="#sidebar-kurikulum"
+                        aria-controls="sidebar-kurikulum" aria-label="Buka menu pembelajaran">
+                    <i class="bi bi-list fs-4" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-toggle-nav me-3 d-none d-md-inline-flex"
+                        id="btn-toggle-sidebar" title="Sembunyikan Sidebar"
+                        aria-label="Sembunyikan Sidebar" aria-controls="sidebar-kurikulum" aria-expanded="true">
+                    <i class="bi bi-layout-sidebar-inset fs-5" aria-hidden="true"></i>
                 </button>
                 <a class="navbar-brand fw-bold d-flex align-items-center mb-0" href="{{ route('mahasiswa.dashboard') }}">
                     {{-- <span class="bg-white text-primary rounded-2 px-2 py-1 me-2 fs-6 fw-extrabold shadow-sm">[OBE]</span> --}}
-                    <span class="d-none d-sm-inline">OBEdu</span>
-                    <span class="d-inline d-sm-none">Pembelajaran OBE</span>
+                    <span>OBEdu</span>
                 </a>
             </div>
 
@@ -350,14 +393,21 @@
     <div class="container-fluid">
         <div class="row">
             <!-- Sidebar Navigasi Kurikulum -->
-            <aside class="col-lg-3 col-md-4 p-3 sidebar-kurikulum" id="sidebar-kurikulum">
-                @yield('sidebar_kurikulum')
+            <aside class="offcanvas-md offcanvas-start col-lg-3 col-md-4 p-md-3 sidebar-kurikulum"
+                   id="sidebar-kurikulum" tabindex="-1" aria-labelledby="judul-sidebar-kurikulum">
+                <div class="offcanvas-header border-bottom">
+                    <h2 class="offcanvas-title h5 mb-0" id="judul-sidebar-kurikulum">Menu Pembelajaran</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                            data-bs-target="#sidebar-kurikulum" aria-label="Tutup menu"></button>
+                </div>
+                <div class="offcanvas-body">
+                    @yield('sidebar_kurikulum')
+                </div>
             </aside>
 
             <!-- Konten Utama Pembelajaran -->
             <main class="col-lg-9 col-md-8 p-3 p-md-4" id="area-utama-materi">
-                    @yield('konten')
-                </div>
+                @yield('konten')
             </main>
         </div>
     </div>
@@ -460,29 +510,34 @@
 
             if (!sidebar || !areaUtama || !btnToggle) return;
 
+            // Preferensi sidebar desktop tidak memengaruhi offcanvas mobile.
             function aturStatusSidebar(isMinimized) {
-                if (isMinimized) {
-                    sidebar.classList.add('d-none');
-                    areaUtama.classList.remove('col-lg-9', 'col-md-8');
-                    areaUtama.classList.add('col-12', 'px-lg-5');
-                    btnToggle.setAttribute('title', 'Tampilkan Sidebar');
-                    localStorage.setItem('sidebar_obe_minimized', 'true');
-                } else {
-                    sidebar.classList.remove('d-none');
-                    areaUtama.classList.remove('col-12', 'px-lg-5');
-                    areaUtama.classList.add('col-lg-9', 'col-md-8');
-                    btnToggle.setAttribute('title', 'Sembunyikan Sidebar');
-                    localStorage.setItem('sidebar_obe_minimized', 'false');
+                sidebar.classList.toggle('d-md-none', isMinimized);
+                areaUtama.classList.toggle('col-md-8', !isMinimized);
+                areaUtama.classList.toggle('col-lg-9', !isMinimized);
+                areaUtama.classList.toggle('col-md-12', isMinimized);
+                areaUtama.classList.toggle('px-lg-5', isMinimized);
+                const label = isMinimized ? 'Tampilkan Sidebar' : 'Sembunyikan Sidebar';
+                btnToggle.setAttribute('title', label);
+                btnToggle.setAttribute('aria-label', label);
+                btnToggle.setAttribute('aria-expanded', String(!isMinimized));
+                try {
+                    localStorage.setItem('sidebar_obe_minimized', String(isMinimized));
+                } catch (error) {
+                    // Toggle tetap berfungsi jika penyimpanan browser tidak tersedia.
                 }
             }
 
-            if (localStorage.getItem('sidebar_obe_minimized') === 'true') {
-                aturStatusSidebar(true);
+            let minimized = false;
+            try {
+                minimized = localStorage.getItem('sidebar_obe_minimized') === 'true';
+            } catch (error) {
+                // Gunakan tampilan default.
             }
+            aturStatusSidebar(minimized);
 
             btnToggle.addEventListener('click', function () {
-                const sedangTersembunyi = sidebar.classList.contains('d-none');
-                aturStatusSidebar(!sedangTersembunyi);
+                aturStatusSidebar(!sidebar.classList.contains('d-md-none'));
             });
         });
     </script>
