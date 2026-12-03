@@ -95,7 +95,7 @@
         <div class="col-md-6 col-lg-4">
             <div class="kartu-materi p-3 p-md-4 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="small fw-semibold text-muted">Rata-Rata Skor Kuis</span>
+                    <span class="small fw-semibold text-muted">Rata-Rata Nilai Kuis</span>
                     <span class="bg-success-subtle text-success rounded-3 p-2"><i class="bi bi-award-fill"></i></span>
                 </div>
                 <h3 class="fw-bold mb-1">{{ $rataRataKuis }}</h3>

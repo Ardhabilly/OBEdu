@@ -42,7 +42,7 @@
                             <dd class="fs-5 fw-bold mb-0">{{ $babItem->batas_lulus }}</dd>
                         </div>
                         <div class="col-6">
-                            <dt class="small fw-normal text-muted">Skor Tertinggi</dt>
+                            <dt class="small fw-normal text-muted">Nilai Tertinggi</dt>
                             <dd class="fs-5 fw-bold mb-0">{{ $babItem->skor_kuis !== null ? number_format($babItem->skor_kuis, 1) : '-' }}</dd>
                         </div>
                     </dl>
@@ -77,7 +77,7 @@
                         <dd class="fs-5 fw-bold mb-0">{{ $batasLulusEA }}</dd>
                     </div>
                     <div class="col-6">
-                        <dt class="small fw-normal text-muted">Skor Tertinggi</dt>
+                        <dt class="small fw-normal text-muted">Nilai Tertinggi</dt>
                         <dd class="fs-5 fw-bold mb-0">{{ $skorEvaluasiAkhir !== null ? number_format($skorEvaluasiAkhir, 1) : '-' }}</dd>
                     </div>
                 </dl>
@@ -102,7 +102,7 @@
                     <tr>
                         <th class="ps-2 ps-md-4">Komponen Evaluasi</th>
                         <th class="text-nowrap">Batas Lulus</th>
-                        <th class="text-nowrap">Skor Tertinggi</th>
+                        <th class="text-nowrap">Nilai Tertinggi</th>
                         <th class="text-nowrap">Status Kuis</th>
                         <th class="text-nowrap">Status Refleksi</th>
                     </tr>
@@ -165,7 +165,7 @@
                             <dd class="fw-semibold mb-0">#{{ $riwayat->percobaan_ke }}</dd>
                         </div>
                         <div class="col-6">
-                            <dt class="small fw-normal text-muted">Skor</dt>
+                            <dt class="small fw-normal text-muted">Nilai</dt>
                             <dd class="fs-5 fw-bold mb-0">{{ number_format($riwayat->skor, 1) }}</dd>
                         </div>
                     </dl>
@@ -193,7 +193,7 @@
                     <tr>
                         <th class="ps-2 ps-md-4">Nama Ujian</th>
                         <th class="text-nowrap">Percobaan Ke</th>
-                        <th>Skor</th>
+                        <th>Nilai</th>
                         <th>Keterangan</th>
                         <th class="text-nowrap">Waktu Pengerjaan</th>
                     </tr>
