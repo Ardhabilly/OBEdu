@@ -6,6 +6,39 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@push('styles')
+<style>
+    .obe-token-dashboard {
+        min-width: 0;
+        width: 100%;
+        max-width: 400px;
+    }
+    .obe-token-dashboard .form-control {
+        min-width: 0;
+    }
+    @media (max-width: 575.98px) {
+        .obe-token-dashboard {
+            max-width: none;
+        }
+        .obe-token-dashboard .input-group {
+            flex-direction: column;
+            gap: .5rem;
+        }
+        .obe-token-dashboard .input-group > .form-control,
+        .obe-token-dashboard .input-group > .btn {
+            width: 100%;
+            flex: 0 0 auto;
+            margin-left: 0 !important;
+            border-radius: var(--bs-border-radius-lg) !important;
+            min-height: 44px;
+        }
+        .obe-token-dashboard .form-control {
+            font-size: 1rem;
+        }
+    }
+</style>
+@endpush
+
 @section('konten')
     <!-- Banner Selamat Datang -->
     <div class="kartu-materi mb-4">
@@ -35,10 +68,13 @@
                 <h6 class="fw-bold mb-1"><i class="bi bi-key-fill me-1"></i>Anda Belum Bergabung ke Kelas</h6>
                 <p class="small mb-0">Anda tetap dapat membaca materi, namun wajib memasukkan <strong>Token Kelas</strong> dari dosen sebelum mengerjakan kuis dan evaluasi akhir.</p>
             </div>
-            <form action="{{ route('mahasiswa.gabung_kelas') }}" method="POST" class="d-grid d-sm-flex gap-2 col-12 col-sm-auto mw-100">
+            <form action="{{ route('mahasiswa.gabung_kelas') }}" method="POST" class="obe-token-dashboard">
                 @csrf
-                <input type="text" name="token_kelas" class="form-control text-uppercase fw-semibold" placeholder="Token Kelas" aria-label="Token kelas" required>
-                <button type="submit" class="btn btn-dark px-3 py-2 text-nowrap">Gabung</button>
+                <label for="token_kelas_dashboard" class="form-label fw-semibold d-block text-start">Token Kelas</label>
+                <div class="input-group input-group-lg">
+                    <input type="text" id="token_kelas_dashboard" name="token_kelas" class="form-control text-center fw-bold text-uppercase" placeholder="ALJ-2026-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                    <button type="submit" class="btn btn-indigo px-4">Gabung</button>
+                </div>
             </form>
         </div>
     @endif
