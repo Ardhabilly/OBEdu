@@ -9,7 +9,7 @@
             <p class="text-muted small mb-0">Pilih kelas perkuliahan untuk mengelola tim pengajar, mahasiswa, bank soal, dan penilaian.</p>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-grid d-sm-flex flex-wrap gap-2 col-12 col-sm-auto">
             <button type="button" class="btn btn-outline-primary rounded-3 fw-semibold px-3" data-bs-toggle="modal" data-bs-target="#modalGabungKelasDosen">
                 <i class="bi bi-key-fill me-1"></i>Gabung Kelas (Token Dosen)
             </button>
@@ -35,7 +35,7 @@
         </div>
         <div class="col-6 col-lg-3">
             <div class="kartu-panel p-3 h-100 position-relative">
-                <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex justify-content-between align-items-center gap-1">
                     <span class="small text-muted">Belum Diperiksa</span>
                     <i class="bi bi-arrow-up-right-circle text-muted small"></i>
                 </div>
@@ -54,7 +54,7 @@
     </div>
 
     {{-- Daftar Kelas Perkuliahan --}}
-    <div class="kartu-panel p-4">
+    <div class="kartu-panel p-3 p-md-4">
         <h6 class="fw-bold mb-3"><i class="bi bi-collection-fill text-primary me-1"></i>Daftar Kelas Perkuliahan</h6>
 
         @if ($daftarKelas->isEmpty())
@@ -77,8 +77,8 @@
                         <div class="border rounded-4 p-3 h-100 d-flex flex-column justify-content-between bg-white shadow-sm">
                             <div>
                                 <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                    <h6 class="fw-bold mb-0">{{ $kls->nama_kelas }}</h6>
-                                    <span class="badge {{ $aktif ? 'bg-success' : 'bg-secondary' }}">
+                                    <h6 class="fw-bold mb-0 text-break" style="min-width: 0;">{{ $kls->nama_kelas }}</h6>
+                                    <span class="badge flex-shrink-0 {{ $aktif ? 'bg-success' : 'bg-secondary' }}">
                                         {{ $aktif ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </div>
@@ -93,42 +93,42 @@
                                 </div>
 
                                 @if (!empty($kls->deskripsi))
-                                    <p class="small text-muted mb-3">{{ $kls->deskripsi }}</p>
+                                    <p class="small text-muted mb-3 text-break">{{ $kls->deskripsi }}</p>
                                 @endif
 
                                 {{-- Token Mahasiswa --}}
-                                <div class="bg-light border rounded-3 px-3 py-2 d-flex justify-content-between align-items-center mb-2">
-                                    <div>
+                                <div class="bg-light border rounded-3 px-3 py-2 d-flex flex-column flex-sm-row flex-wrap justify-content-between align-items-stretch align-items-sm-center gap-2 mb-2">
+                                    <div style="min-width: 0; max-width: 100%;">
                                         <div class="text-muted" style="font-size: 0.72rem;">Kode Token Mahasiswa</div>
-                                        <code class="fw-bold fs-6 text-primary">{{ $tokenKelas }}</code>
+                                        <code class="fw-bold fs-6 text-primary text-break">{{ $tokenKelas }}</code>
                                     </div>
-                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="salinToken('{{ $tokenKelas }}', 'Token Mahasiswa')">
+                                    <button type="button" class="btn btn-outline-primary btn-sm flex-shrink-0 py-2 py-sm-1" onclick="salinToken('{{ $tokenKelas }}', 'Token Mahasiswa')">
                                         <i class="bi bi-clipboard"></i> Salin
                                     </button>
                                 </div>
 
                                 {{-- Token Dosen --}}
-                                <div class="bg-warning-subtle bg-opacity-50 border border-warning-subtle rounded-3 px-3 py-2 d-flex justify-content-between align-items-center mb-3">
-                                    <div>
+                                <div class="bg-warning-subtle bg-opacity-50 border border-warning-subtle rounded-3 px-3 py-2 d-flex flex-column flex-sm-row flex-wrap justify-content-between align-items-stretch align-items-sm-center gap-2 mb-3">
+                                    <div style="min-width: 0; max-width: 100%;">
                                         <div class="text-muted" style="font-size: 0.72rem;">Kode Token Tim Dosen</div>
-                                        <code class="fw-bold fs-6 text-dark">{{ $tokenDosen }}</code>
+                                        <code class="fw-bold fs-6 text-dark text-break">{{ $tokenDosen }}</code>
                                     </div>
-                                    <button type="button" class="btn btn-outline-dark btn-sm" onclick="salinToken('{{ $tokenDosen }}', 'Token Dosen')">
+                                    <button type="button" class="btn btn-outline-dark btn-sm flex-shrink-0 py-2 py-sm-1" onclick="salinToken('{{ $tokenDosen }}', 'Token Dosen')">
                                         <i class="bi bi-clipboard"></i> Salin
                                     </button>
                                 </div>
                             </div>
 
-                            <div class="d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
+                            <div class="d-flex flex-column flex-sm-row flex-wrap justify-content-between align-items-stretch align-items-sm-center gap-2 pt-2 border-top">
                                 <a href="{{ route('dosen.kelas.detail', $kls->id) }}"
-                                   class="btn btn-primary btn-sm rounded-3 fw-semibold px-3">
+                                   class="btn btn-primary btn-sm rounded-3 fw-semibold px-3 py-2 py-sm-1">
                                     Masuk ke Kelas <i class="bi bi-arrow-right ms-1"></i>
                                 </a>
 
-                                <form action="{{ route('dosen.kelas.status', $kls->id) }}" method="POST">
+                                <form action="{{ route('dosen.kelas.status', $kls->id) }}" method="POST" class="d-grid d-sm-block">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="btn btn-outline-secondary btn-sm rounded-3">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm rounded-3 py-2 py-sm-1">
                                         {{ $aktif ? 'Nonaktifkan' : 'Aktifkan' }}
                                     </button>
                                 </form>
@@ -142,7 +142,7 @@
 
     {{-- Modal Buat Kelas Baru --}}
     <div class="modal fade" id="modalBuatKelas" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <form action="{{ route('dosen.kelas.simpan') }}" method="POST" class="modal-content rounded-4 border-0 shadow">
                 @csrf
                 <div class="modal-header">
@@ -175,7 +175,7 @@
 
     {{-- Modal Gabung Kelas Menggunakan Token Dosen --}}
     <div class="modal fade" id="modalGabungKelasDosen" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <form action="{{ route('dosen.kelas.gabung') }}" method="POST" class="modal-content rounded-4 border-0 shadow">
                 @csrf
                 <div class="modal-header">
