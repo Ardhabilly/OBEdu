@@ -126,8 +126,13 @@
             }
             .obe-simulasi-bab1 .baris-grid-spl {
                 width: max-content;
-                grid-template-columns: 22px 38px 12px 12px 38px 12px 12px 38px 12px 12px 38px;
+                grid-template-columns: 28px 38px 12px 12px 38px 12px 12px 38px 12px 12px 38px;
                 column-gap: 1px;
+            }
+            #area-utama-materi .kartu-materi .obe-simulasi-bab1 .baris-grid-spl > .badge {
+                white-space: nowrap;
+                overflow-wrap: normal;
+                word-break: normal;
             }
             .obe-simulasi-bab1 .input-sim-spl,
             .obe-simulasi-bab1 .koef-tetap-spl,
