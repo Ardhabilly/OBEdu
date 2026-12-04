@@ -791,4 +791,23 @@
         }
     }
 </script>
+
+{{-- Kompatibilitas drag & drop layar sentuh, khusus Latihan 1.1. --}}
+<script type="module">
+    const areaLatihan = document.getElementById('box-latihan-11');
+
+    if (areaLatihan) {
+        import('https://cdn.jsdelivr.net/npm/@dragdroptouch/drag-drop-touch@2.0.3/dist/drag-drop-touch.esm.min.js')
+            .then(({ enableDragDropTouch }) => {
+                enableDragDropTouch(areaLatihan, areaLatihan, {
+                    forceListen: true,
+                    allowDragScroll: true
+                });
+            })
+            .catch(error => {
+                // Drag & drop bawaan browser dan fungsi latihan asli tetap tersedia.
+                console.warn('Dukungan drag & drop layar sentuh belum dapat dimuat.', error);
+            });
+    }
+</script>
 @endpush
