@@ -44,6 +44,61 @@
                 width: 50%;
             }
         }
+
+        /* Penyempurnaan visual Subbab 1.2, khusus mobile. */
+        @media (max-width: 767.98px) {
+            #area-utama-materi .kartu-materi p[style*="text-align: justify"] {
+                text-align: left !important;
+            }
+            #area-utama-materi .kartu-materi .kotak-matriks {
+                padding: .375rem .5rem;
+                font-size: .9rem;
+            }
+            #area-utama-materi .kartu-materi .kotak-matriks mjx-container[display="true"] {
+                width: max-content;
+                min-width: 100%;
+                max-width: none;
+                overflow: visible;
+                text-align: center !important;
+            }
+            #area-utama-materi .kartu-materi .obe-petunjuk-geser-spl {
+                margin-bottom: .25rem;
+            }
+            #area-utama-materi .kartu-materi .obe-petunjuk-geser-spl + .kotak-matriks {
+                margin-top: .25rem;
+            }
+            #area-utama-materi .kartu-materi #navigasi-pagination {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: .5rem;
+                align-items: stretch;
+            }
+            #area-utama-materi .kartu-materi #navigasi-pagination > .page-item:nth-child(2) {
+                grid-row: 1;
+                grid-column: 1;
+                justify-self: end;
+            }
+            #area-utama-materi .kartu-materi #navigasi-pagination > .page-item:nth-child(3) {
+                grid-row: 1;
+                grid-column: 2;
+                justify-self: start;
+            }
+            #area-utama-materi .kartu-materi #navigasi-pagination > .page-item:first-child {
+                grid-row: 2;
+                grid-column: 1;
+            }
+            #area-utama-materi .kartu-materi #navigasi-pagination > .page-item:last-child {
+                grid-row: 2;
+                grid-column: 2;
+            }
+            #area-utama-materi .kartu-materi #navigasi-pagination > .page-item:first-child > .page-link,
+            #area-utama-materi .kartu-materi #navigasi-pagination > .page-item:last-child > .page-link {
+                width: 100%;
+                min-width: 0;
+                white-space: normal;
+                padding-inline: .25rem;
+            }
+        }
     </style>
 
     <div class="kartu-materi">
@@ -77,6 +132,7 @@
                             Suatu Sistem Persamaan Linear dengan \(m\) persamaan dan \(n\) variabel dapat dituliskan dalam bentuk umum sebagai berikut:
                         </p>
 
+                        <p class="obe-petunjuk-geser-spl small text-muted d-md-none"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Geser ke samping jika persamaan belum terlihat seluruhnya.</p>
                         <div class="kotak-matriks text-center">
                             $$\begin{array}{rcrcrcrcr}
                             a_{11}x_1 & + & a_{12}x_2 & + & \cdots & + & a_{1n}x_n & = & b_1 \\
@@ -146,6 +202,7 @@
                             <div class="col-lg-6">
                                 <div class="p-3 p-md-4 rounded-4 border bg-light h-100">
                                     <div class="fw-bold mb-2">A. Tentukan bagian-bagian dari sistem persamaan linear berikut:</div>
+                                    <p class="obe-petunjuk-geser-spl small text-muted d-md-none"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Geser ke samping jika persamaan belum terlihat seluruhnya.</p>
                                     <div class="kotak-matriks text-center bg-white">
                                         $$\begin{array}{rcrcrcr}
                                         3x & - & 2y & + & 5z & = & 14 \\
@@ -209,6 +266,7 @@
                             <div class="col-lg-6">
                                 <div class="p-3 p-md-4 rounded-4 border bg-light h-100">
                                     <div class="fw-bold mb-2">B. Tentukan bagian-bagian dari sistem persamaan linear berikut:</div>
+                                    <p class="obe-petunjuk-geser-spl small text-muted d-md-none"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Geser ke samping jika persamaan belum terlihat seluruhnya.</p>
                                     <div class="kotak-matriks text-center bg-white">
                                         $$\begin{array}{rcrcrcr}
                                         4x & + & 3y & - & 2z & = & 0 \\
@@ -297,6 +355,7 @@
                             Perhatikan sistem persamaan linear berikut ini. Tentukan karakteristik pembentukan sistem tersebut dengan melengkapi bagian yang kosong dan mengidentifikasi pernyataan yang bernilai benar.
                         </p>
 
+                        <p class="obe-petunjuk-geser-spl small text-muted d-md-none"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Geser ke samping jika persamaan belum terlihat seluruhnya.</p>
                         <div class="kotak-matriks text-center">
                             $$\begin{array}{rcrcrcr}
                             x & + & y & + & 2z & = & 9 \\
