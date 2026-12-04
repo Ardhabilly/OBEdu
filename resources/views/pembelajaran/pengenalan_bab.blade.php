@@ -102,27 +102,68 @@
             color: #1e293b;
         }
         @media (max-width: 767.98px) {
-            .obe-simulasi-bab1 .obe-scroll-spl {
+            /* Kurangi padding bertingkat hanya pada pengenalan Bab 1. */
+            #area-utama-materi .kartu-materi > .obe-isi-pengenalan-bab1 {
+                padding: 1rem .5rem !important;
+            }
+            #area-utama-materi .kartu-materi .obe-simulasi-bab1 {
+                padding: .75rem .5rem !important;
+                min-width: 0;
+            }
+            .obe-simulasi-bab1 .obe-panel-spl {
+                padding: .75rem .5rem !important;
+                min-width: 0;
+            }
+            .obe-simulasi-bab1 .obe-scroll-spl,
+            .obe-simulasi-bab1 .obe-scroll-matriks-sim {
+                width: 100%;
                 max-width: 100%;
                 min-width: 0;
                 overflow-x: auto;
             }
+            .obe-simulasi-bab1 .obe-scroll-spl {
+                padding-block: .25rem;
+            }
             .obe-simulasi-bab1 .baris-grid-spl {
                 width: max-content;
-                grid-template-columns: 28px 44px 13px 16px 44px 13px 16px 44px 13px 16px 44px;
+                grid-template-columns: 22px 38px 12px 12px 38px 12px 12px 38px 12px 12px 38px;
+                column-gap: 1px;
             }
             .obe-simulasi-bab1 .input-sim-spl,
             .obe-simulasi-bab1 .koef-tetap-spl,
             .obe-simulasi-bab1 .konstanta-tetap-spl {
-                width: 44px;
+                width: 38px;
                 height: 44px;
                 font-size: 1rem;
             }
             .obe-simulasi-bab1 .obe-scroll-matriks-sim {
+                gap: .25rem !important;
                 justify-content: flex-start !important;
+                justify-content: safe center !important;
             }
             .obe-simulasi-bab1 .obe-scroll-matriks-sim > * {
                 flex-shrink: 0;
+            }
+            .obe-simulasi-bab1 .kurung-matriks-sim {
+                padding: 6px 7px;
+                gap: 4px;
+            }
+            .obe-simulasi-bab1 .sel-matriks-live {
+                min-width: 32px;
+                padding-inline: 3px;
+            }
+            .obe-simulasi-bab1 .obe-aksi-spl {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: stretch;
+            }
+            .obe-simulasi-bab1 .obe-aksi-spl .btn {
+                min-width: 0;
+            }
+        }
+        @media (max-width: 359.98px) {
+            .obe-simulasi-bab1 .obe-aksi-spl {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
     </style>
@@ -136,7 +177,7 @@
             <p class="mb-0 text-white-50" style="max-width: 760px;">{{ $bab->deskripsi }}</p>
         </div>
 
-        <div class="p-4 p-md-5">
+        <div class="p-4 p-md-5{{ (int) $bab->nomor_bab === 1 ? ' obe-isi-pengenalan-bab1' : '' }}">
             @if ((int) $bab->nomor_bab === 1)
                 {{-- 1. Pengenalan & Tujuan Pembelajaran Bab 1 --}}
                 <div class="mb-4">
@@ -218,12 +259,13 @@
                     <div class="row g-3 align-items-stretch">
                         {{-- Input Model SPL --}}
                         <div class="col-xl-6">
-                            <div class="bg-white border rounded-4 p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+                            <div class="bg-white border rounded-4 p-3 p-md-4 h-100 d-flex flex-column justify-content-between obe-panel-spl">
                                 <div>
                                     <div class="fw-semibold small text-secondary mb-3">
                                         Tuliskan model Sistem Persamaan Linear pada kotak isian berikut:
                                     </div>
 
+                                    <p class="small text-muted mb-2 d-md-none"><i class="bi bi-arrows-expand-vertical me-1" aria-hidden="true" style="display: inline-block; transform: rotate(90deg);"></i>Jika persamaan terpotong, geser ke samping.</p>
                                     <div class="d-flex flex-column gap-2 obe-scroll-spl">
                                         {{-- Persamaan (1) --}}
                                         <div class="baris-grid-spl">
@@ -273,7 +315,7 @@
                                 </div>
 
                                 <div class="mt-3 pt-3 border-top">
-                                    <div class="d-flex flex-wrap gap-2">
+                                    <div class="d-flex flex-wrap gap-2 obe-aksi-spl">
                                         <button type="button" class="btn btn-primary btn-sm rounded-3 fw-semibold px-3" onclick="cekSimulasiTransaksi()">
                                             <i class="bi bi-check2-circle me-1"></i>Periksa Model SPL
                                         </button>
@@ -288,11 +330,12 @@
 
                         {{-- Output Matriks Otomatis Real-Time --}}
                         <div class="col-xl-6">
-                            <div class="bg-white border rounded-4 p-3 p-md-4 h-100 d-flex flex-column justify-content-center">
+                            <div class="bg-white border rounded-4 p-3 p-md-4 h-100 d-flex flex-column justify-content-center obe-panel-spl">
                                 <div class="fw-semibold small text-secondary mb-3 text-center">
                                     Jadi berdasarkan angka yang Anda masukkan pada persamaan di samping, representasi matriks transaksinya dituliskan seperti ini:
                                 </div>
 
+                                <p class="small text-muted text-center mb-1 d-md-none"><i class="bi bi-arrows-expand-vertical me-1" aria-hidden="true" style="display: inline-block; transform: rotate(90deg);"></i>Geser ke samping jika matriks belum terlihat seluruhnya.</p>
                                 <div class="d-flex flex-nowrap justify-content-center align-items-center gap-2 overflow-auto py-2 obe-scroll-matriks-sim">
                                     {{-- Matriks Koefisien A --}}
                                     <div class="kurung-matriks-sim">
