@@ -74,7 +74,7 @@
                     </h1>
                     <p class="lead text-white-50 mb-4">
                         {{-- Platform belajar mandiri berbasis model tutorial dengan latihan manipulasi matriks interaktif, validasi pecahan eksak, serta kuis dinamis berbasis kelas. --}}
-                        RuangOBE membantu memahami Sistem Persamaan Linear, Operasi Baris Elementer, Eliminasi Gauss, dan Gauss-Jordan melalui materi bertahap, latihan, serta kuis evaluasi.
+                        OBEdu membantu memahami Sistem Persamaan Linear, Operasi Baris Elementer, Eliminasi Gauss, dan Gauss-Jordan melalui materi bertahap, latihan, serta kuis evaluasi.
                     </p>
                     <div class="d-flex flex-wrap gap-3">
                         @auth
