@@ -1182,23 +1182,19 @@
         }
     }
 
-    function normalisasiAngkaObe(str) {
-        let s = String(str ?? '').trim().replace(/\s+/g, '').replace(',', '.');
-        if (s === '') return null;
-        if (/^-?\d+\/-?\d+$/.test(s)) {
-            const [pemb, peny] = s.split('/').map(Number);
-            if (peny === 0) return null;
-            return pemb / peny;
-        }
-        const num = Number(s);
-        return Number.isNaN(num) ? null : num;
+    function cocokAngkaObe(inputVal, kunciVal) {
+        return window.OBEduMath.cocokAngka(inputVal, kunciVal);
     }
 
-    function cocokAngkaObe(inputVal, kunciVal) {
-        const a = normalisasiAngkaObe(inputVal);
-        const b = normalisasiAngkaObe(kunciVal);
-        if (a === null || b === null) return false;
-        return Math.abs(a - b) < 1e-6;
+    function pastikanMathObeSiap(feedbackId) {
+        if (window.OBEduMath?.siap()) return true;
+
+        const fb = document.getElementById(feedbackId);
+        if (fb) {
+            fb.className = 'small fw-semibold ms-2 text-danger';
+            fb.textContent = 'Komponen matematika belum tersedia. Muat ulang halaman sebelum melanjutkan.';
+        }
+        return false;
     }
 
     function normalisasiNotasiObe(str) {
@@ -1222,6 +1218,7 @@
        ===================================================================== */
     function cekLatihanBagian(kode) {
         if (statusLatihan[kode]) return;
+        if (!pastikanMathObeSiap('fb-lat-' + kode)) return;
 
         const inputs = document.querySelectorAll('.input-lat-' + kode);
         const fb = document.getElementById('fb-lat-' + kode);
@@ -1319,6 +1316,7 @@
 
     function cekAktivitas21() {
         if (aktivitas21Selesai) return;
+        if (!pastikanMathObeSiap('feedback-aktivitas-21')) return;
 
         const inputs = document.querySelectorAll('.input-akt21');
         let total = inputs.length;
@@ -1410,6 +1408,8 @@
     function pulihkanAktivitas21() {
         const raw = localStorage.getItem(keyAkt21);
         if (!raw) return;
+        // Jangan hapus progres tersimpan jika Math.js gagal dimuat.
+        if (!pastikanMathObeSiap('feedback-aktivitas-21')) return;
 
         try {
             const data = JSON.parse(raw);
