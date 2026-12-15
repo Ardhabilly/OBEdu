@@ -976,7 +976,7 @@
                         <div class="d-flex align-items-start gap-3">
                             <span class="nomor-langkah-petunjuk">4</span>
                             <div class="flex-grow-1">
-                                Jawaban hanya dapat dikumpulkan apabila <strong>seluruh soal sudah terjawab lengkap</strong>, <strong>tidak ada status ragu-ragu yang aktif</strong>, dan <strong>lembar jawaban perhitungan sudah diunggah</strong>.
+                                Tanda ragu-ragu otomatis dinonaktifkan setelah jawaban diubah dan seluruh isian pada soal tersebut lengkap. Anda dapat menandainya kembali jika masih ragu. Jawaban hanya dapat dikumpulkan apabila <strong>seluruh soal sudah terjawab lengkap</strong>, <strong>tidak ada status ragu-ragu yang aktif</strong>, dan <strong>lembar jawaban perhitungan sudah diunggah</strong>.
                             </div>
                         </div>
                     </div>
@@ -1582,12 +1582,10 @@
 
             document.querySelectorAll('.input-jawaban-cbt').forEach(function (el) {
                 el.addEventListener('input', function () {
-                    perbaruiSemuaStatusNavigasi();
-                    simpanDrafKeBrowser();
+                    perbaruiSetelahJawabanDiubah(el);
                 });
                 el.addEventListener('change', function () {
-                    perbaruiSemuaStatusNavigasi();
-                    simpanDrafKeBrowser();
+                    perbaruiSetelahJawabanDiubah(el);
                 });
             });
 
@@ -1800,6 +1798,19 @@
             }
 
             return (selects.length > 0 || texts.length > 0);
+        }
+
+        // Hapus tanda ragu-ragu setelah jawaban diubah dan isian soal lengkap.
+        function perbaruiSetelahJawabanDiubah(el) {
+            const panel = el.closest('.panel-soal');
+            if (panel) {
+                const index = Number(panel.dataset.index);
+                if (cekSoalTerjawab(index)) {
+                    statusRagu[index] = false;
+                }
+            }
+            perbaruiSemuaStatusNavigasi();
+            simpanDrafKeBrowser();
         }
 
         function toggleRagu(index) {
@@ -2069,8 +2080,7 @@
             el.value = el.value.substring(0, start) + teks + el.value.substring(end);
             el.focus();
             el.selectionStart = el.selectionEnd = start + teks.length;
-            perbaruiSemuaStatusNavigasi();
-            simpanDrafKeBrowser();
+            perbaruiSetelahJawabanDiubah(el);
         }
 
         function simpanDrafKeBrowser() {
