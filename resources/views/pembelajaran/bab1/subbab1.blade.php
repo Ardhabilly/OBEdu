@@ -73,7 +73,7 @@
             .kartu-drag-persamaan {
                 min-height: 44px;
             }
-            #bilah-simbol-akt11 .btn {
+            .bilah-simbol-akt11 .btn {
                 min-width: 44px;
             }
         }
@@ -257,30 +257,6 @@
                             Perhatikan masing-masing persamaan berikut ini. Tentukan apakah persamaan tersebut merupakan persamaan linear atau non-linear, lalu lengkapi bagian yang kosong.
                         </p>
 
-                        <div id="bilah-simbol-akt11" class="d-flex flex-wrap align-items-center gap-2 mb-4 py-2 px-3 rounded-3 bg-light border">
-                            <span class="small text-muted">
-                                <i class="bi bi-keyboard me-1"></i>Bantuan simbol matematika (klik kotak isian terlebih dahulu):
-                            </span>
-                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
-                                    title="Sisipkan simbol akar (contoh: 3√y)"
-                                    onmousedown="event.preventDefault()"
-                                    onclick="sisipkanSimbolAkt11('√')">
-                                <strong>√</strong> Akar
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
-                                    title="Sisipkan simbol pangkat (contoh: x^2 atau y^(1/2))"
-                                    onmousedown="event.preventDefault()"
-                                    onclick="sisipkanSimbolAkt11('^')">
-                                <strong>^</strong> Pangkat
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
-                                    title="Sisipkan garis miring pecahan (contoh: 1/2)"
-                                    onmousedown="event.preventDefault()"
-                                    onclick="sisipkanSimbolAkt11('/')">
-                                <strong>/</strong> Pecahan
-                            </button>
-                        </div>
-
                         <div class="d-flex flex-column gap-4">
                             {{-- Soal 1 --}}
                             <div class="p-3 rounded-4 border bg-light">
@@ -297,6 +273,26 @@
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <span>b. Eksponen (pangkat) tertinggi dari variabel pada persamaan tersebut adalah</span>
                                         <input type="text" id="akt11-1b" class="form-control form-control-sm d-inline-block text-center fw-semibold input-akt11-teks" style="width: 120px;" placeholder="...">
+                                        <span class="bilah-simbol-akt11 d-inline-flex flex-wrap align-items-center gap-1">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                                    title="Sisipkan simbol akar (contoh: 3√y)"
+                                                    onmousedown="event.preventDefault()"
+                                                    onclick="sisipkanSimbolAkt11('akt11-1b', '√')">
+                                                <strong>√</strong> Akar
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                                    title="Sisipkan simbol pangkat (contoh: x^2 atau y^(1/2))"
+                                                    onmousedown="event.preventDefault()"
+                                                    onclick="sisipkanSimbolAkt11('akt11-1b', '^')">
+                                                <strong>^</strong> Pangkat
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                                    title="Sisipkan garis miring pecahan (contoh: 1/2)"
+                                                    onmousedown="event.preventDefault()"
+                                                    onclick="sisipkanSimbolAkt11('akt11-1b', '/')">
+                                                <strong>/</strong> Pecahan
+                                            </button>
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -319,6 +315,26 @@
                                     <div id="wadah-akt11-2b" class="d-none flex-wrap align-items-center gap-2">
                                         <span>b. Bagian mana yang membuat persamaan tersebut menjadi non-linear adalah</span>
                                         <input type="text" id="akt11-2b" class="form-control form-control-sm d-inline-block text-center fw-semibold input-akt11-teks" style="width: 160px;" placeholder="...">
+                                        <span class="bilah-simbol-akt11 d-inline-flex flex-wrap align-items-center gap-1">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                                    title="Sisipkan simbol akar (contoh: 3√y)"
+                                                    onmousedown="event.preventDefault()"
+                                                    onclick="sisipkanSimbolAkt11('akt11-2b', '√')">
+                                                <strong>√</strong> Akar
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                                    title="Sisipkan simbol pangkat (contoh: x^2 atau y^(1/2))"
+                                                    onmousedown="event.preventDefault()"
+                                                    onclick="sisipkanSimbolAkt11('akt11-2b', '^')">
+                                                <strong>^</strong> Pangkat
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                                    title="Sisipkan garis miring pecahan (contoh: 1/2)"
+                                                    onmousedown="event.preventDefault()"
+                                                    onclick="sisipkanSimbolAkt11('akt11-2b', '/')">
+                                                <strong>/</strong> Pecahan
+                                            </button>
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -341,6 +357,26 @@
                                     <div id="wadah-akt11-3b" class="d-none flex-wrap align-items-center gap-2">
                                         <span>b. Bagian mana yang membuat persamaan tersebut menjadi non-linear adalah</span>
                                         <input type="text" id="akt11-3b" class="form-control form-control-sm d-inline-block text-center fw-semibold input-akt11-teks" style="width: 160px;" placeholder="...">
+                                        <span class="bilah-simbol-akt11 d-inline-flex flex-wrap align-items-center gap-1">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                                    title="Sisipkan simbol akar (contoh: 3√y)"
+                                                    onmousedown="event.preventDefault()"
+                                                    onclick="sisipkanSimbolAkt11('akt11-3b', '√')">
+                                                <strong>√</strong> Akar
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                                    title="Sisipkan simbol pangkat (contoh: x^2 atau y^(1/2))"
+                                                    onmousedown="event.preventDefault()"
+                                                    onclick="sisipkanSimbolAkt11('akt11-3b', '^')">
+                                                <strong>^</strong> Pangkat
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                                    title="Sisipkan garis miring pecahan (contoh: 1/2)"
+                                                    onmousedown="event.preventDefault()"
+                                                    onclick="sisipkanSimbolAkt11('akt11-3b', '/')">
+                                                <strong>/</strong> Pecahan
+                                            </button>
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -395,15 +431,8 @@
     let latihan11Selesai = false;
     let aktivitas11Selesai = false;
     let kartuDipilihId = null;
-    let inputAktifAkt11 = null;
 
     document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.input-akt11-teks').forEach(function (el) {
-            el.addEventListener('focus', function () {
-                inputAktifAkt11 = el;
-            });
-        });
-
         pulihkanLatihan11();
         pulihkanAktivitas11();
         perbaruiTombolLanjutSubbab1();
@@ -608,9 +637,9 @@
     /* =====================================================================
        BAGIAN 2: AKTIVITAS 1.1 (DENGAN NILAI & KUNCI JAWABAN)
        ===================================================================== */
-    function sisipkanSimbolAkt11(simbol) {
-        if (aktivitas11Selesai || !inputAktifAkt11 || inputAktifAkt11.disabled) return;
-        const el = inputAktifAkt11;
+    function sisipkanSimbolAkt11(targetId, simbol) {
+        const el = document.getElementById(targetId);
+        if (aktivitas11Selesai || !el || el.disabled) return;
         const start = el.selectionStart ?? el.value.length;
         const end = el.selectionEnd ?? el.value.length;
         el.value = el.value.substring(0, start) + simbol + el.value.substring(end);
@@ -741,8 +770,9 @@
             if (el) el.disabled = true;
         });
 
-        const bilah = document.getElementById('bilah-simbol-akt11');
-        if (bilah) bilah.classList.add('d-none');
+        document.querySelectorAll('.bilah-simbol-akt11').forEach(bilah => {
+            bilah.classList.add('d-none');
+        });
 
         document.getElementById('btn-periksa-akt11').classList.add('d-none');
         document.getElementById('btn-ulang-akt11').classList.add('d-none');
