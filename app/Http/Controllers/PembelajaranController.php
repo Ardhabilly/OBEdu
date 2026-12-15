@@ -205,11 +205,18 @@ class PembelajaranController extends Controller
 
         $mahasiswa = auth()->user();
 
-        // Subbab percontohan: hasil latihan dan aktivitas harus terverifikasi di server.
-        if ($subbab->kode_subbab === '1.1') {
+        // Hasil latihan dan aktivitas Bab 1 harus terverifikasi di server.
+        if (in_array($subbab->kode_subbab, ['1.1', '1.2', '1.3', '1.4'], true)) {
             $progres = $mahasiswa->progresBelajar()->where('subbab_id', $subbab->id)->firstOrFail();
+            $latihanSelesai = $progres->data_latihan['hasil']['selesai'] ?? false;
+            if ($subbab->kode_subbab === '1.4') {
+                $latihanSelesai = true;
+                foreach (['langkah', 'latA', 'latB', 'latC'] as $blok) {
+                    $latihanSelesai = $latihanSelesai && ($progres->data_latihan['blok'][$blok]['hasil']['selesai'] ?? false);
+                }
+            }
             if ($progres->status !== 'selesai'
-                && (!($progres->data_latihan['hasil']['selesai'] ?? false)
+                && (!$latihanSelesai
                     || !($progres->data_aktivitas['hasil']['selesai'] ?? false)
                     || ($progres->data_aktivitas['hasil']['nilai'] ?? 0) < 70)) {
                 return redirect()->route('pembelajaran.subbab', $subbab->id)
@@ -246,13 +253,15 @@ class PembelajaranController extends Controller
         return $jenis === 'latihan' ? 'data_latihan' : 'data_aktivitas';
     }
 
-    public function ambilPengerjaan(Subbab $subbab, string $jenis): JsonResponse
+    public function ambilPengerjaan(Request $request, Subbab $subbab, string $jenis): JsonResponse
     {
         $kolom = $this->kolomPengerjaan($subbab, $jenis);
+        $blok = $this->blokPengerjaan($request, $subbab, $jenis);
         $progres = ProgresBelajar::where('pengguna_id', auth()->id())
             ->where('subbab_id', $subbab->id)
             ->firstOrFail();
         $data = $progres->{$kolom} ?? [];
+        $data = $blok === null ? $data : ($data['blok'][$blok] ?? []);
 
         return response()->json([
             'versi' => $data['versi'] ?? 0,
@@ -264,6 +273,7 @@ class PembelajaranController extends Controller
     public function simpanPengerjaan(Request $request, Subbab $subbab, string $jenis): JsonResponse
     {
         $kolom = $this->kolomPengerjaan($subbab, $jenis);
+        $blok = $this->blokPengerjaan($request, $subbab, $jenis);
         $valid = $request->validate([
             'versi' => ['required', 'integer', 'min:0'],
             'periksa' => ['sometimes', 'boolean'],
@@ -280,14 +290,17 @@ class PembelajaranController extends Controller
         $hasilBaru = null;
         if ($subbab->kode_subbab === '1.1') {
             $hasilBaru = $this->periksaPengerjaan11($jenis, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
+        } elseif (in_array($subbab->kode_subbab, ['1.2', '1.3', '1.4'], true)) {
+            $hasilBaru = $this->periksaPengerjaanBab1($subbab->kode_subbab, $jenis, $blok, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         }
 
-        return DB::transaction(function () use ($subbab, $kolom, $valid, $hasilBaru) {
+        return DB::transaction(function () use ($subbab, $kolom, $blok, $valid, $hasilBaru) {
             $progres = ProgresBelajar::where('pengguna_id', auth()->id())
                 ->where('subbab_id', $subbab->id)
                 ->lockForUpdate()
                 ->firstOrFail();
-            $data = $progres->{$kolom} ?? [];
+            $semuaData = $progres->{$kolom} ?? [];
+            $data = $blok === null ? $semuaData : ($semuaData['blok'][$blok] ?? []);
             $versi = (int) ($data['versi'] ?? 0);
 
             // Tolak draf lama agar tidak menimpa perubahan dari perangkat lain.
@@ -310,7 +323,13 @@ class PembelajaranController extends Controller
                 $data['hasil'] = $hasilBaru;
             }
             $data['versi'] = $versi + 1;
-            $progres->{$kolom} = $data;
+            if ($blok !== null) {
+                $semuaData['blok'][$blok] = $data;
+                $dataKolom = $semuaData;
+            } else {
+                $dataKolom = $data;
+            }
+            $progres->{$kolom} = $dataKolom;
             $progres->save();
 
             return response()->json(['versi' => $data['versi'], 'hasil' => $data['hasil'] ?? null]);
@@ -395,6 +414,321 @@ class PembelajaranController extends Controller
 
         $nilai = (int) round(($jumlahBenar / 6) * 100);
 
+        return $nilai >= 70 ? ['selesai' => true, 'nilai' => $nilai, 'jawaban' => $jawaban] : null;
+    }
+
+    private function blokPengerjaan(Request $request, Subbab $subbab, string $jenis): ?string
+    {
+        $blok = $request->query('blok');
+        if ($subbab->kode_subbab === '1.4' && $jenis === 'latihan') {
+            abort_unless(in_array($blok, ['langkah', 'latA', 'latB', 'latC'], true), 404);
+            return $blok;
+        }
+
+        abort_if($blok !== null, 404);
+        return null;
+    }
+
+    // Kunci dan normalisasi mengikuti aturan pemeriksaan pada halaman materi Bab 1.
+    private function periksaPengerjaanBab1(string $kode, string $jenis, ?string $blok, array $jawaban, bool $periksa): ?array
+    {
+        $exact = [];
+        $lower = [];
+        $ringkas = [];
+        $ordo = [];
+        $persamaan = [];
+        $cekBenar = [];
+        $cekWajib = false;
+        $total = 0;
+
+        if ($kode === '1.2' && $jenis === 'latihan') {
+            $exact = [
+            'latA-baris' => '3',
+            'latA-kolom' => '3',
+            'latA-a11' => '3',
+            'latA-a12' => '-2',
+            'latA-a13' => '5',
+            'latA-a21' => '1',
+            'latA-a22' => '4',
+            'latA-a23' => '-1',
+            'latA-a31' => '-5',
+            'latA-a32' => '0',
+            'latA-a33' => '1',
+            'latA-jmlvar' => '3',
+            'latA-b1' => '14',
+            'latA-b2' => '0',
+            'latA-b3' => '-7',
+            'latA-jenis' => 'Non-homogen',
+            'latB-baris' => '3',
+            'latB-kolom' => '3',
+            'latB-a11' => '4',
+            'latB-a12' => '3',
+            'latB-a13' => '-2',
+            'latB-a21' => '0',
+            'latB-a22' => '5',
+            'latB-a23' => '7',
+            'latB-a31' => '-2',
+            'latB-a32' => '1',
+            'latB-a33' => '6',
+            'latB-jmlvar' => '3',
+            'latB-b1' => '0',
+            'latB-b2' => '0',
+            'latB-b3' => '0',
+            'latB-jenis' => 'Homogen',
+        ];
+            $ordo = ['latA-ordo' => ['3x3'], 'latB-ordo' => ['3x3']];
+            $ringkas = ['latA-namavar' => ['x,y,z', 'xyz'], 'latB-namavar' => ['x,y,z', 'xyz']];
+        } elseif ($kode === '1.2') {
+            $exact = ['akt12-baris' => '3', 'akt12-kolom' => '3', 'akt12-jenis' => 'Homogen'];
+            $ordo = ['akt12-ordo' => ['3x3']];
+            $ringkas = ['akt12-pers1' => ['x+y+2z=9', '1x+1y+2z=9'], 'akt12-pers2' => ['4y-3z=1', '0x+4y-3z=1']];
+            $cekBenar = ['1', '2', '3'];
+            $cekWajib = true;
+            $total = 9;
+        } elseif ($kode === '1.3' && $jenis === 'latihan') {
+            $exact = ['lat13-1' => 'Berpotongan', 'lat13-2' => 'Berimpit', 'lat13-3' => 'Tidak Konsisten'];
+            $cekBenar = ['0', '1', '3'];
+            $cekWajib = true;
+        } elseif ($kode === '1.3') {
+            $exact = ['akt13-1a' => 'memiliki solusi tunggal', 'akt13-1b' => 'konsisten',
+                'akt13-2a' => 'memiliki banyak solusi', 'akt13-2b' => 'konsisten', 'akt13-3' => 'Tidak memiliki solusi'];
+            $cekBenar = ['0', '3'];
+            $cekWajib = true;
+            $total = 7;
+        } elseif ($jenis === 'aktivitas') {
+            $lower = [
+            'akt14-1a-11' => '3',
+            'akt14-1a-12' => '1',
+            'akt14-1a-13' => '0',
+            'akt14-1a-21' => '2',
+            'akt14-1a-22' => '2',
+            'akt14-1a-23' => '1',
+            'akt14-1a-31' => '0',
+            'akt14-1a-32' => '4',
+            'akt14-1a-33' => '3',
+            'akt14-1x-1' => 'x',
+            'akt14-1x-2' => 'y',
+            'akt14-1x-3' => 'z',
+            'akt14-1b-1' => '30',
+            'akt14-1b-2' => '80',
+            'akt14-1b-3' => '120',
+            'akt14-2-11' => '2',
+            'akt14-2-12' => '4',
+            'akt14-2-13' => '8',
+            'akt14-2-14' => '64',
+            'akt14-2-21' => '4',
+            'akt14-2-22' => '16',
+            'akt14-2-23' => '32',
+            'akt14-2-24' => '200',
+            'akt14-2-31' => '1',
+            'akt14-2-32' => '1',
+            'akt14-2-33' => '2',
+            'akt14-2-34' => '20',
+        ];
+            $persamaan = [
+            'akt14-3-1' => 'x-3y=5',
+            'akt14-3-2' => '2x+y+4z=10',
+            'akt14-3-3' => '-y+5z=2',
+            'akt14-4-1' => '3x-2z=-7',
+            'akt14-4-2' => '4y+z=12',
+            'akt14-4-3' => '-x+2y=4',
+        ];
+            $total = count($lower) + count($persamaan);
+        } elseif ($blok === 'langkah') {
+            $exact = [
+            'l3-kanan' => '6',
+            'l3-x' => '2',
+            'l4-s1-x' => '2',
+            'l4-s1-kurang' => '2',
+            'l4-y' => '1',
+            'l4-s2-x' => '2',
+            'l4-s2-y' => '1',
+            'l4-s2-hasil' => '1',
+            'l4-s2-kurang' => '1',
+            'l4-minz' => '1',
+            'l4-z' => '-1',
+            'l4-hp-x' => '2',
+            'l4-hp-y' => '1',
+            'l4-hp-z' => '-1',
+        ];
+            $ringkas = ['l3-kiri' => ['3x']];
+        } elseif ($blok === 'latA') {
+            $exact = [
+            'lat14a-11' => '2',
+            'lat14a-12' => '3',
+            'lat14a-13' => '-1',
+            'lat14a-21' => '4',
+            'lat14a-22' => '-1',
+            'lat14a-23' => '2',
+            'lat14a-31' => '-1',
+            'lat14a-32' => '2',
+            'lat14a-33' => '3',
+        ];
+        } elseif ($blok === 'latB') {
+            $lower = [
+            'lat14b-x1' => 'x',
+            'lat14b-x2' => 'y',
+            'lat14b-x3' => 'z',
+            'lat14b-b1' => '5',
+            'lat14b-b2' => '-1',
+            'lat14b-b3' => '4',
+        ];
+        } else {
+            $exact = [
+            'l14c-1a-11' => '3',
+            'l14c-1a-12' => '-2',
+            'l14c-1a-13' => '-1',
+            'l14c-1a-21' => '4',
+            'l14c-1a-22' => '5',
+            'l14c-1a-23' => '3',
+            'l14c-1a-31' => '7',
+            'l14c-1a-32' => '3',
+            'l14c-1a-33' => '2',
+            'l14c-1b-11' => '2',
+            'l14c-1b-12' => '0',
+            'l14c-1b-13' => '2',
+            'l14c-1b-14' => '1',
+            'l14c-1b-21' => '3',
+            'l14c-1b-22' => '-2',
+            'l14c-1b-23' => '4',
+            'l14c-1b-24' => '-1',
+            'l14c-1b-31' => '6',
+            'l14c-1b-32' => '1',
+            'l14c-1b-33' => '-1',
+            'l14c-1b-34' => '0',
+            'l14c-1c-11' => '2',
+            'l14c-1c-12' => '3',
+            'l14c-1c-13' => '-1',
+            'l14c-1c-14' => '5',
+            'l14c-1c-21' => '4',
+            'l14c-1c-22' => '-1',
+            'l14c-1c-23' => '2',
+            'l14c-1c-24' => '-1',
+            'l14c-1c-31' => '-1',
+            'l14c-1c-32' => '2',
+            'l14c-1c-33' => '3',
+            'l14c-1c-34' => '4',
+            'l14c-1d-11' => '1',
+            'l14c-1d-12' => '2',
+            'l14c-1d-13' => '0',
+            'l14c-1d-14' => '-1',
+            'l14c-1d-15' => '2',
+            'l14c-1d-16' => '1',
+            'l14c-1d-21' => '0',
+            'l14c-1d-22' => '3',
+            'l14c-1d-23' => '1',
+            'l14c-1d-24' => '0',
+            'l14c-1d-25' => '-1',
+            'l14c-1d-26' => '2',
+            'l14c-1d-31' => '0',
+            'l14c-1d-32' => '0',
+            'l14c-1d-33' => '1',
+            'l14c-1d-34' => '7',
+            'l14c-1d-35' => '0',
+            'l14c-1d-36' => '1',
+            'l14c-1e-11' => '1',
+            'l14c-1e-12' => '0',
+            'l14c-1e-13' => '0',
+            'l14c-1e-14' => '1',
+            'l14c-1e-21' => '0',
+            'l14c-1e-22' => '1',
+            'l14c-1e-23' => '0',
+            'l14c-1e-24' => '2',
+            'l14c-1e-31' => '0',
+            'l14c-1e-32' => '0',
+            'l14c-1e-33' => '1',
+            'l14c-1e-34' => '3',
+        ];
+            $persamaan = [
+            'l14c-2a-1' => '2x=0',
+            'l14c-2a-2' => '3x-4y=0',
+            'l14c-2a-3' => 'y=1',
+            'l14c-2b-1' => '7w+2x+y-3z=5',
+            'l14c-2b-2' => 'w+2x+4y=1',
+            'l14c-2c-1' => 'x-2y=8',
+            'l14c-2c-2' => '3y+z=4',
+            'l14c-2c-3' => '2x-5z=-1',
+            'l14c-2d-1' => '3x-2z=5',
+            'l14c-2d-2' => '7x+y+4z=-3',
+            'l14c-2d-3' => '-2y+z=7',
+            'l14c-2e-1' => 'w=7',
+            'l14c-2e-2' => 'x=-2',
+            'l14c-2e-3' => 'y=3',
+            'l14c-2e-4' => 'z=4',
+        ];
+        }
+
+        $ids = array_keys($exact + $lower + $ringkas + $ordo + $persamaan);
+        if ($cekWajib) {
+            $ids = array_merge($ids, ['cek-0', 'cek-1', 'cek-2', 'cek-3']);
+        }
+        $pilihan = [
+            'latA-jenis' => ['', 'Homogen', 'Non-homogen'],
+            'latB-jenis' => ['', 'Homogen', 'Non-homogen'],
+            'akt12-jenis' => ['', 'Homogen', 'Non-homogen'],
+            'lat13-1' => ['', 'Berpotongan', 'Berimpit', 'Sejajar'],
+            'lat13-2' => ['', 'Berpotongan', 'Berimpit', 'Sejajar'],
+            'lat13-3' => ['', 'Konsisten', 'Tidak Konsisten'],
+            'akt13-1a' => ['', 'memiliki solusi tunggal', 'memiliki banyak solusi', 'tidak memiliki solusi'],
+            'akt13-1b' => ['', 'konsisten', 'tidak konsisten'],
+            'akt13-2a' => ['', 'memiliki solusi tunggal', 'memiliki banyak solusi', 'tidak memiliki solusi'],
+            'akt13-2b' => ['', 'konsisten', 'tidak konsisten'],
+            'akt13-3' => ['', 'Memiliki solusi tunggal', 'Memiliki banyak solusi', 'Tidak memiliki solusi'],
+        ];
+        foreach ($jawaban as $id => $nilai) {
+            if (!in_array($id, $ids, true)
+                || (isset($pilihan[$id]) && !in_array($nilai ?? '', $pilihan[$id], true))
+                || (str_starts_with($id, 'cek-') && !in_array($nilai, ['0', '1'], true))) {
+                throw ValidationException::withMessages(['jawaban' => 'Identitas atau pilihan jawaban tidak valid.']);
+            }
+        }
+        if (!$periksa) return null;
+
+        $trim = fn ($v) => preg_replace('/\A[\s\x{FEFF}]+|[\s\x{FEFF}]+\z/u', '', (string) $v);
+        $rapat = fn ($v) => mb_strtolower(preg_replace('/[\s\x{FEFF}]+/u', '', (string) $v));
+        foreach (array_keys($exact + $lower + $ringkas + $ordo + $persamaan) as $id) {
+            if ($trim($jawaban[$id] ?? '') === '') return null;
+        }
+
+        $poin = 0;
+        foreach ($exact as $id => $nilai) {
+            $poin += (int) ($trim($jawaban[$id]) === $nilai);
+        }
+        foreach ($lower as $id => $nilai) {
+            $poin += (int) (mb_strtolower($trim($jawaban[$id])) === $nilai);
+        }
+        foreach ($ringkas as $id => $nilai) {
+            $poin += (int) in_array($rapat($jawaban[$id]), $nilai, true);
+        }
+        foreach ($ordo as $id => $nilai) {
+            $poin += (int) in_array(str_replace('×', 'x', $rapat($jawaban[$id])), $nilai, true);
+        }
+        foreach ($persamaan as $id => $nilai) {
+            $s = preg_replace('/[+\-]?0[vwxyz]/', '', $rapat($jawaban[$id]));
+            $s = preg_replace('/^\+/', '', $s);
+            $s = preg_replace('/=\+/', '=', $s);
+            $s = preg_replace('/(^|[=+\-])1([vwxyz])/', '$1$2', $s);
+            $poin += (int) ($s === $nilai);
+        }
+
+        $dipilih = [];
+        if ($cekWajib) {
+            foreach (['0', '1', '2', '3'] as $id) {
+                if (($jawaban['cek-' . $id] ?? '0') === '1') $dipilih[] = $id;
+            }
+            if (!$dipilih) return null;
+            if ($jenis === 'latihan' && $dipilih !== $cekBenar) return null;
+            if ($jenis === 'aktivitas') {
+                $poin += max(0, count(array_intersect($dipilih, $cekBenar)) - count(array_diff($dipilih, $cekBenar)));
+            }
+        }
+
+        if ($jenis === 'latihan') {
+            return $poin === count($exact + $lower + $ringkas + $ordo + $persamaan)
+                ? ['selesai' => true, 'jawaban' => $jawaban] : null;
+        }
+
+        $nilai = (int) round(($poin / $total) * 100);
         return $nilai >= 70 ? ['selesai' => true, 'nilai' => $nilai, 'jawaban' => $jawaban] : null;
     }
 }

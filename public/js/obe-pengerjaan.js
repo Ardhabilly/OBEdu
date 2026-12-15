@@ -1,5 +1,5 @@
 // localStorage menyimpan perubahan sementara; MySQL menyimpan data yang berhasil disinkronkan.
-function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, statusId }) {
+function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal }) {
     let versi = 0;
     let tertunda = null;
     let hasil = null;
@@ -7,12 +7,6 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, status
     let sedangKirim = null;
     let konflik = false;
     let siap = false;
-    const status = document.getElementById(statusId);
-
-    function pesan(teks) {
-        if (status) status.textContent = teks;
-    }
-
     function cache(data) {
         try {
             localStorage.setItem(key, JSON.stringify(data));
@@ -37,12 +31,8 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, status
     function catat(periksa = false) {
         if (!siap || hasil) return;
         tertunda = { jawaban: baca(), periksa };
-        const tersimpan = simpanCache();
-        if (konflik) {
-            pesan('Draf server lebih baru. Muat ulang halaman untuk mengambil data terbaru.');
-            return;
-        }
-        pesan(tersimpan ? 'Menyimpan perubahan…' : 'Penyimpanan lokal tidak tersedia. Mencoba menyimpan ke server…');
+        simpanCache();
+        if (konflik) return;
         clearTimeout(timer);
         timer = setTimeout(kirim, 450);
     }
@@ -70,7 +60,6 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, status
                 });
                 if (response.status === 409) {
                     konflik = true;
-                    pesan('Draf server lebih baru. Muat ulang halaman untuk mengambil data terbaru.');
                     return false;
                 }
                 if (!response.ok || response.redirected) throw new Error('Gagal menyimpan');
@@ -80,10 +69,9 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, status
                 if (hasil) pulihkan(hasil.jawaban, hasil);
                 if (tertunda === snapshot || hasil) tertunda = null;
                 simpanCache();
-                pesan(tertunda ? 'Menyimpan perubahan…' : 'Tersimpan di server.');
                 return true;
             } catch (e) {
-                pesan(simpanCache() ? 'Tersimpan di perangkat ini, belum tersinkron.' : 'Belum tersimpan. Periksa koneksi dan coba kembali.');
+                simpanCache();
                 return false;
             } finally {
                 clearTimeout(batas);
@@ -101,7 +89,6 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, status
         const abort = new AbortController();
         const batas = setTimeout(() => abort.abort(), 5000);
         try {
-            pesan('Memuat data pengerjaan…');
             const response = await fetch(url, {
                 credentials: 'same-origin',
                 headers: { 'Accept': 'application/json' },
@@ -119,7 +106,6 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, status
                     try { localStorage.setItem(key + '_konflik', JSON.stringify(lokal)); } catch (e) {}
                 }
                 pulihkan(hasil.jawaban, hasil);
-                pesan('Tersimpan di server.');
             } else if (lokal?.tertunda && lokal.versi === versi) {
                 tertunda = lokal.tertunda;
                 pulihkan(tertunda.jawaban, null);
@@ -131,9 +117,6 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, status
             } else {
                 if (lokal?.tertunda) {
                     try { localStorage.setItem(key + '_konflik', JSON.stringify(lokal)); } catch (e) {}
-                    pesan('Draf server lebih baru. Data lokal lama tidak dikirim.');
-                } else {
-                    pesan(versi > 0 ? 'Tersimpan di server.' : '');
                 }
                 pulihkan(data.jawaban, null);
             }
@@ -149,7 +132,7 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, status
                 tertunda = { jawaban: baca(), periksa: true };
             }
             siap = true;
-            pesan(simpanCache() ? 'Data lokal digunakan. Sinkronisasi belum tersedia.' : 'Penyimpanan belum tersedia.');
+            simpanCache();
         } finally {
             clearTimeout(batas);
         }
@@ -161,4 +144,69 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal, status
     });
 
     return { mulai, catat, kirim, terverifikasi: () => hasil?.selesai === true };
+}
+
+// Menyinkronkan isian teks, pilihan, dan checkbox tanpa menambah indikator visual.
+function buatSinkronIsian({ url, key, boxId, pulihkanHasil, selesai }) {
+    const box = document.getElementById(boxId);
+    const fields = Array.from(box.querySelectorAll('input[type="text"][id], select[id]'));
+    const checks = Array.from(box.querySelectorAll('input[type="checkbox"]'));
+    const baca = () => Object.fromEntries([
+        ...fields.map(el => [el.id, el.value]),
+        ...checks.map(el => ['cek-' + el.value, el.checked ? '1' : '0'])
+    ]);
+    function isi(jawaban) {
+        fields.forEach(el => { el.value = jawaban?.[el.id] ?? ''; });
+        checks.forEach(el => { el.checked = jawaban?.['cek-' + el.value] === '1'; });
+    }
+    function pulihkan(jawaban, hasil) {
+        isi(jawaban);
+        if (hasil?.selesai) pulihkanHasil(hasil);
+    }
+    function pulihkanLokal(jawaban = null) {
+        try {
+            const data = JSON.parse(localStorage.getItem(key));
+            if (!data?.selesai || !data.jawaban) return false;
+            const lama = Object.fromEntries([
+                ...fields.map(el => [el.id, data.jawaban[el.id] ?? '']),
+                ...checks.map(el => ['cek-' + el.value, data.jawaban.cek?.includes(el.value) ? '1' : '0'])
+            ]);
+            if (jawaban && !Object.keys(lama).every(id => lama[id] === (jawaban[id] ?? ''))) return false;
+            pulihkan(lama, data);
+            return selesai();
+        } catch (e) {
+            return false;
+        }
+    }
+    const sinkron = buatSinkronPengerjaan({url, key: key + '_sinkron', baca, pulihkan, pulihkanLokal});
+    box.inert = true;
+    box.addEventListener('input', () => sinkron.catat());
+    box.addEventListener('change', () => sinkron.catat());
+    return {
+        ...sinkron,
+        async mulai() {
+            try { await sinkron.mulai(); } finally { box.inert = false; }
+        }
+    };
+}
+
+async function mulaiSinkronSubbab(daftar, tombolId, perbarui) {
+    try {
+        await Promise.all(daftar.map(sinkron => sinkron.mulai()));
+    } finally {
+        perbarui();
+    }
+    const tombol = document.getElementById(tombolId);
+    const form = tombol.form;
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        tombol.disabled = true;
+        const hasil = await Promise.all(daftar.map(sinkron => sinkron.kirim()));
+        if (!hasil.every(Boolean) || !daftar.every(sinkron => sinkron.terverifikasi())) {
+            window.alert('Hasil belum terverifikasi di server. Periksa koneksi atau muat ulang sebelum melanjutkan.');
+            perbarui();
+            return;
+        }
+        form.submit();
+    });
 }

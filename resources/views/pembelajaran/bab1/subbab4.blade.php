@@ -1052,6 +1052,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const uid = '{{ auth()->id() }}';
     const sid = '{{ $subbab->id }}';
@@ -1135,13 +1136,48 @@
         'akt14-4-1': '3x-2z=-7', 'akt14-4-2': '4y+z=12', 'akt14-4-3': '-x+2y=4'
     };
 
+    const sinkronLangkah14 = buatSinkronIsian({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan', 'blok' => 'langkah'])) }},
+        key: keyLangkah14,
+        boxId: 'box-langkah-14',
+        pulihkanHasil: hasil => { validasiLangkah14(); status14.langkah = true; kunciTampilanLangkah14(); },
+        selesai: () => status14.langkah
+    });
+
+    const sinkronLat14A = buatSinkronIsian({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan', 'blok' => 'latA'])) }},
+        key: keyLat14A,
+        boxId: 'box-lat14-a',
+        pulihkanHasil: hasil => { validasiLat14A(); status14.latA = true; kunciTampilanLat14A(); },
+        selesai: () => status14.latA
+    });
+
+    const sinkronLat14B = buatSinkronIsian({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan', 'blok' => 'latB'])) }},
+        key: keyLat14B,
+        boxId: 'box-lat14-b',
+        pulihkanHasil: hasil => { validasiLat14B(); status14.latB = true; kunciTampilanLat14B(); },
+        selesai: () => status14.latB
+    });
+
+    const sinkronLat14C = buatSinkronIsian({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan', 'blok' => 'latC'])) }},
+        key: keyLat14C,
+        boxId: 'box-lat14-c',
+        pulihkanHasil: hasil => { validasiLat14C(); status14.latC = true; kunciTampilanLat14C(); },
+        selesai: () => status14.latC
+    });
+
+    const sinkronAkt14 = buatSinkronIsian({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'aktivitas'])) }},
+        key: keyAkt14,
+        boxId: 'box-aktivitas-14',
+        pulihkanHasil: hasil => { hitungNilaiAkt14(); status14.akt = true; kunciTampilanAkt14(hasil.nilai); },
+        selesai: () => status14.akt
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
-        pulihkanBlokExact(keyLangkah14, kunciLangkahExact, ['l3-kiri'], validasiLangkah14, kunciTampilanLangkah14, 'langkah');
-        pulihkanBlokExact(keyLat14A, kunciLatAExact, [], validasiLat14A, kunciTampilanLat14A, 'latA');
-        pulihkanBlokExact(keyLat14B, kunciLatBExact, [], validasiLat14B, kunciTampilanLat14B, 'latB');
-        pulihkanLat14C();
-        pulihkanAkt14();
-        perbaruiTombolLanjutSubbab4();
+        mulaiSinkronSubbab([sinkronLangkah14, sinkronLat14A, sinkronLat14B, sinkronLat14C, sinkronAkt14], 'btn-selesai-subbab4', perbaruiTombolLanjutSubbab4);
     });
 
     function perbaruiTombolLanjutSubbab4() {
@@ -1183,24 +1219,6 @@
         return s;
     }
 
-    function pulihkanBlokExact(storageKey, kunciObj, extraIds, validasiFn, kunciUiFn, statusKey) {
-        const raw = localStorage.getItem(storageKey);
-        if (!raw) return;
-        try {
-            const data = JSON.parse(raw);
-            if (data.selesai && data.jawaban) {
-                Object.entries(data.jawaban).forEach(([id, val]) => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = val;
-                });
-                validasiFn();
-                status14[statusKey] = true;
-                kunciUiFn();
-            }
-        } catch (e) {
-            localStorage.removeItem(storageKey);
-        }
-    }
 
     /* =====================================================================
        HALAMAN 1: LANGKAH 3 & 4
@@ -1221,7 +1239,7 @@
             status14.langkah = true;
             const jawaban = { 'l3-kiri': document.getElementById('l3-kiri').value };
             Object.keys(kunciLangkahExact).forEach(id => jawaban[id] = document.getElementById(id).value);
-            localStorage.setItem(keyLangkah14, JSON.stringify({ selesai: true, jawaban }));
+            try { localStorage.setItem(keyLangkah14, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
             kunciTampilanLangkah14();
             perbaruiTombolLanjutSubbab4();
         } else {
@@ -1230,6 +1248,7 @@
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Masih ada langkah yang keliru (berwarna merah). Tekan <strong>Ulang</strong> untuk memperbaiki.';
         }
+        sinkronLangkah14.catat(true);
     }
 
     function ulangLangkah14() {
@@ -1244,6 +1263,7 @@
         });
         document.getElementById('btn-ulang-langkah-14').classList.add('d-none');
         document.getElementById('feedback-langkah-14').innerHTML = '';
+        sinkronLangkah14.catat();
     }
 
     function kunciTampilanLangkah14() {
@@ -1278,7 +1298,7 @@
             status14.latA = true;
             const jawaban = {};
             Object.keys(kunciLatAExact).forEach(id => jawaban[id] = document.getElementById(id).value);
-            localStorage.setItem(keyLat14A, JSON.stringify({ selesai: true, jawaban }));
+            try { localStorage.setItem(keyLat14A, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
             kunciTampilanLat14A();
             perbaruiTombolLanjutSubbab4();
         } else {
@@ -1287,6 +1307,7 @@
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Masih ada entri yang belum tepat. Tekan <strong>Ulang</strong> untuk memperbaiki jawaban yang salah.';
         }
+        sinkronLat14A.catat(true);
     }
 
     function ulangLat14A() {
@@ -1301,6 +1322,7 @@
         });
         document.getElementById('btn-ulang-lat14-a').classList.add('d-none');
         document.getElementById('feedback-lat14-a').innerHTML = '';
+        sinkronLat14A.catat();
     }
 
     function kunciTampilanLat14A() {
@@ -1332,7 +1354,7 @@
             status14.latB = true;
             const jawaban = {};
             Object.keys(kunciLatBExact).forEach(id => jawaban[id] = document.getElementById(id).value);
-            localStorage.setItem(keyLat14B, JSON.stringify({ selesai: true, jawaban }));
+            try { localStorage.setItem(keyLat14B, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
             kunciTampilanLat14B();
             perbaruiTombolLanjutSubbab4();
         } else {
@@ -1341,6 +1363,7 @@
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Masih ada isian yang belum tepat. Tekan <strong>Ulang</strong> untuk memperbaiki jawaban yang salah.';
         }
+        sinkronLat14B.catat(true);
     }
 
     function ulangLat14B() {
@@ -1355,6 +1378,7 @@
         });
         document.getElementById('btn-ulang-lat14-b').classList.add('d-none');
         document.getElementById('feedback-lat14-b').innerHTML = '';
+        sinkronLat14B.catat();
     }
 
     function kunciTampilanLat14B() {
@@ -1391,7 +1415,7 @@
             [...Object.keys(kunciLatCMatriks), ...Object.keys(kunciLatCPersamaan)].forEach(id => {
                 jawaban[id] = document.getElementById(id).value;
             });
-            localStorage.setItem(keyLat14C, JSON.stringify({ selesai: true, jawaban }));
+            try { localStorage.setItem(keyLat14C, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
             kunciTampilanLat14C();
             perbaruiTombolLanjutSubbab4();
         } else {
@@ -1400,6 +1424,7 @@
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Masih ada isian yang belum tepat (berwarna merah). Tekan <strong>Ulang</strong> untuk memperbaiki jawaban yang salah.';
         }
+        sinkronLat14C.catat(true);
     }
 
     function ulangLat14C() {
@@ -1414,6 +1439,7 @@
         });
         document.getElementById('btn-ulang-lat14-c').classList.add('d-none');
         document.getElementById('feedback-lat14-c').innerHTML = '';
+        sinkronLat14C.catat();
     }
 
     function kunciTampilanLat14C() {
@@ -1428,24 +1454,6 @@
         fb.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Latihan konversi matriks diperbesar selesai dan tersimpan!';
     }
 
-    function pulihkanLat14C() {
-        const raw = localStorage.getItem(keyLat14C);
-        if (!raw) return;
-        try {
-            const data = JSON.parse(raw);
-            if (data.selesai && data.jawaban) {
-                Object.entries(data.jawaban).forEach(([id, val]) => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = val;
-                });
-                validasiLat14C();
-                status14.latC = true;
-                kunciTampilanLat14C();
-            }
-        } catch (e) {
-            localStorage.removeItem(keyLat14C);
-        }
-    }
 
     /* =====================================================================
        HALAMAN 4: AKTIVITAS 1.4 (NILAI >= 70 & KUNCI JAWABAN)
@@ -1480,7 +1488,7 @@
             [...Object.keys(kunciAkt14Matriks), ...Object.keys(kunciAkt14Persamaan)].forEach(id => {
                 jawaban[id] = document.getElementById(id).value;
             });
-            localStorage.setItem(keyAkt14, JSON.stringify({ selesai: true, nilai, jawaban }));
+            try { localStorage.setItem(keyAkt14, JSON.stringify({ selesai: true, nilai, jawaban })); } catch (e) {}
 
             kunciTampilanAkt14(nilai);
             perbaruiTombolLanjutSubbab4();
@@ -1489,6 +1497,7 @@
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = `<i class="bi bi-x-circle-fill me-1"></i>Nilai Anda: <strong>${nilai} / 100</strong> (di bawah 70). Silakan tekan <strong>Ulang</strong> untuk memperbaiki jawaban yang masih salah.`;
         }
+        sinkronAkt14.catat(true);
     }
 
     function ulangAktivitas14() {
@@ -1503,6 +1512,7 @@
         });
         document.getElementById('btn-ulang-akt14').classList.add('d-none');
         document.getElementById('feedback-aktivitas-14').innerHTML = '';
+        sinkronAkt14.catat();
     }
 
     function kunciTampilanAkt14(nilai) {
@@ -1530,23 +1540,5 @@
         fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Aktivitas 1.4 selesai dan tersimpan dengan nilai <strong>${nilai} / 100</strong>! Kunci jawaban telah ditampilkan di atas.`;
     }
 
-    function pulihkanAkt14() {
-        const raw = localStorage.getItem(keyAkt14);
-        if (!raw) return;
-        try {
-            const data = JSON.parse(raw);
-            if (data.selesai && data.jawaban) {
-                Object.entries(data.jawaban).forEach(([id, val]) => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = val;
-                });
-                hitungNilaiAkt14();
-                status14.akt = true;
-                kunciTampilanAkt14(data.nilai ?? 100);
-            }
-        } catch (e) {
-            localStorage.removeItem(keyAkt14);
-        }
-    }
 </script>
 @endpush

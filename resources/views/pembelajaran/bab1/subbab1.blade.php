@@ -181,7 +181,6 @@
                             <span class="text-muted small d-block mt-1">(Tips: Anda juga dapat mengklik kartu persamaan lalu mengklik kotak tujuan.)</span>
                         </p>
 
-                        <p id="status-sinkron-latihan-11" class="small text-muted mb-2" aria-live="polite"></p>
                         <div class="row g-3">
                             {{-- Kolom 1: Daftar Persamaan --}}
                             <div class="col-lg-4">
@@ -258,7 +257,6 @@
                             Tentukan jenis setiap persamaan, lalu lengkapi semua isian yang ditampilkan sebelum menekan Periksa. Jika memilih persamaan non-linear pada soal 2 atau 3, isi juga bagian b. Gunakan tombol simbol di samping kolom jawaban jika diperlukan.
                         </p>
 
-                        <p id="status-sinkron-aktivitas-11" class="small text-muted mb-2" aria-live="polite"></p>
                         <div class="d-flex flex-column gap-4">
                             {{-- Soal 1 --}}
                             <div class="p-3 rounded-4 border bg-light">
@@ -490,8 +488,7 @@
                 pulihkanLatihan11();
                 return latihan11Selesai;
             } catch (e) { return false; }
-        },
-        statusId: 'status-sinkron-latihan-11'
+        }
     });
     const sinkronAktivitas11 = buatSinkronPengerjaan({
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'aktivitas'])) }},
@@ -507,8 +504,7 @@
                 pulihkanAktivitas11();
                 return aktivitas11Selesai;
             } catch (e) { return false; }
-        },
-        statusId: 'status-sinkron-aktivitas-11'
+        }
     });
 
     document.addEventListener('DOMContentLoaded', async function () {
@@ -532,8 +528,7 @@
             tombol.disabled = true;
             const berhasil = await Promise.all([sinkronLatihan11.kirim(), sinkronAktivitas11.kirim()]);
             if (!berhasil.every(Boolean) || !sinkronLatihan11.terverifikasi() || !sinkronAktivitas11.terverifikasi()) {
-                document.getElementById('status-sinkron-aktivitas-11').textContent =
-                    'Hasil belum terverifikasi di server. Periksa koneksi atau muat ulang sebelum melanjutkan.';
+                window.alert('Hasil belum terverifikasi di server. Periksa koneksi atau muat ulang sebelum melanjutkan.');
                 perbaruiTombolLanjutSubbab1();
                 return;
             }

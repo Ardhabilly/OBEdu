@@ -477,6 +477,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const keyLatihan12 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_12';
     const keyAktivitas12 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_12';
@@ -499,10 +500,24 @@
         'latB-jenis': 'Homogen'
     };
 
+    const sinkronLatihan12 = buatSinkronIsian({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan'])) }},
+        key: keyLatihan12,
+        boxId: 'box-latihan-12',
+        pulihkanHasil: hasil => { validasiSemuaLatihan12(); latihan12Selesai = true; kunciTampilanLatihan12(); },
+        selesai: () => latihan12Selesai
+    });
+
+    const sinkronAktivitas12 = buatSinkronIsian({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'aktivitas'])) }},
+        key: keyAktivitas12,
+        boxId: 'box-aktivitas-12',
+        pulihkanHasil: hasil => { hitungDanTandaiAktivitas12(); aktivitas12Selesai = true; kunciTampilanAktivitas12(hasil.nilai); },
+        selesai: () => aktivitas12Selesai
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
-        pulihkanLatihan12();
-        pulihkanAktivitas12();
-        perbaruiTombolLanjutSubbab2();
+        mulaiSinkronSubbab([sinkronLatihan12, sinkronAktivitas12], 'btn-selesai-subbab2', perbaruiTombolLanjutSubbab2);
     });
 
     // Sorot komponen pada contoh SPL tanpa mengubah nilai atau progres latihan.
@@ -599,7 +614,7 @@
             document.querySelectorAll('[id^="latA-"], [id^="latB-"]').forEach(el => {
                 jawabanTersimpan[el.id] = el.value;
             });
-            localStorage.setItem(keyLatihan12, JSON.stringify({ selesai: true, jawaban: jawabanTersimpan }));
+            try { localStorage.setItem(keyLatihan12, JSON.stringify({ selesai: true, jawaban: jawabanTersimpan })); } catch (e) {}
 
             kunciTampilanLatihan12();
             perbaruiTombolLanjutSubbab2();
@@ -608,6 +623,7 @@
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Masih ada isian yang belum tepat (berwarna merah). Tekan <strong>Ulang</strong> untuk memperbaiki jawaban yang salah.';
         }
+        sinkronLatihan12.catat(true);
     }
 
     function ulangLatihan12() {
@@ -623,6 +639,7 @@
 
         document.getElementById('btn-ulang-latihan-12').classList.add('d-none');
         document.getElementById('feedback-latihan-12').innerHTML = '';
+        sinkronLatihan12.catat();
     }
 
     function kunciTampilanLatihan12() {
@@ -638,25 +655,6 @@
         fb.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Latihan selesai dan jawaban tersimpan! Seluruh isian pada Soal A dan B sudah benar.';
     }
 
-    function pulihkanLatihan12() {
-        const raw = localStorage.getItem(keyLatihan12);
-        if (!raw) return;
-
-        try {
-            const data = JSON.parse(raw);
-            if (data.selesai && data.jawaban) {
-                Object.entries(data.jawaban).forEach(([id, val]) => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = val;
-                });
-                validasiSemuaLatihan12();
-                latihan12Selesai = true;
-                kunciTampilanLatihan12();
-            }
-        } catch (e) {
-            localStorage.removeItem(keyLatihan12);
-        }
-    }
 
     /* =====================================================================
        BAGIAN 2: AKTIVITAS 1.2 (DENGAN NILAI & KUNCI JAWABAN)
@@ -724,11 +722,11 @@
                 'akt12-jenis': document.getElementById('akt12-jenis').value,
                 'cek': Array.from(document.querySelectorAll('.akt12-cek:checked')).map(cb => cb.value)
             };
-            localStorage.setItem(keyAktivitas12, JSON.stringify({
+            try { localStorage.setItem(keyAktivitas12, JSON.stringify({
                 selesai: true,
                 nilai: nilai,
                 jawaban: jawabanTersimpan
-            }));
+            })); } catch (e) {}
 
             kunciTampilanAktivitas12(nilai);
             perbaruiTombolLanjutSubbab2();
@@ -737,6 +735,7 @@
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = `<i class="bi bi-x-circle-fill me-1"></i>Nilai Anda: <strong>${nilai} / 100</strong> (di bawah 70). Silakan tekan <strong>Ulang</strong> untuk memperbaiki jawaban yang masih salah.`;
         }
+        sinkronAktivitas12.catat(true);
     }
 
     function ulangAktivitas12() {
@@ -765,6 +764,7 @@
 
         document.getElementById('btn-ulang-akt12').classList.add('d-none');
         document.getElementById('feedback-aktivitas-12').innerHTML = '';
+        sinkronAktivitas12.catat();
     }
 
     function kunciTampilanAktivitas12(nilai) {
@@ -794,31 +794,5 @@
         fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Aktivitas 1.2 selesai dan tersimpan dengan nilai <strong>${nilai} / 100</strong>! Kunci jawaban telah ditampilkan di atas.`;
     }
 
-    function pulihkanAktivitas12() {
-        const raw = localStorage.getItem(keyAktivitas12);
-        if (!raw) return;
-
-        try {
-            const data = JSON.parse(raw);
-            if (data.selesai && data.jawaban) {
-                ['akt12-baris', 'akt12-kolom', 'akt12-ordo', 'akt12-pers1', 'akt12-pers2', 'akt12-jenis'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el && data.jawaban[id] !== undefined) el.value = data.jawaban[id];
-                });
-
-                if (Array.isArray(data.jawaban.cek)) {
-                    document.querySelectorAll('.akt12-cek').forEach(cb => {
-                        cb.checked = data.jawaban.cek.includes(cb.value);
-                    });
-                }
-
-                hitungDanTandaiAktivitas12();
-                aktivitas12Selesai = true;
-                kunciTampilanAktivitas12(data.nilai ?? 100);
-            }
-        } catch (e) {
-            localStorage.removeItem(keyAktivitas12);
-        }
-    }
 </script>
 @endpush
