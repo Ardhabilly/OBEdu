@@ -269,19 +269,19 @@
                             <div class="p-3 bg-white border border-2 border-dark rounded-4 d-flex flex-column gap-2">
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="fw-semibold">(1)</span>
-                                    <input type="text" class="input-persamaan-obe inp-solusi-43" data-tipe="persamaan" data-kunci="x1 = 1/3" data-label="Persamaan (1)" placeholder="...">
+                                    <input type="text" class="input-persamaan-obe inp-solusi-43 inp-solusi43-1" data-tipe="persamaan" data-kunci="x1 = 1/3" data-label="Persamaan (1)" placeholder="...">
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="fw-semibold">(2)</span>
-                                    <input type="text" class="input-persamaan-obe inp-solusi-43" data-tipe="persamaan" data-kunci="x2 = 11/3" data-label="Persamaan (2)" placeholder="...">
+                                    <input type="text" class="input-persamaan-obe inp-solusi-43 inp-solusi43-1" data-tipe="persamaan" data-kunci="x2 = 11/3" data-label="Persamaan (2)" placeholder="...">
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="fw-semibold">(3)</span>
-                                    <input type="text" class="input-persamaan-obe inp-solusi-43" data-tipe="persamaan" data-kunci="x3 = 4/3" data-label="Persamaan (3)" placeholder="...">
+                                    <input type="text" class="input-persamaan-obe inp-solusi-43 inp-solusi43-1" data-tipe="persamaan" data-kunci="x3 = 4/3" data-label="Persamaan (3)" placeholder="...">
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="fw-semibold">(4)</span>
-                                    <input type="text" class="input-persamaan-obe inp-solusi-43" data-tipe="persamaan" data-kunci="x4 = 5/3" data-label="Persamaan (4)" placeholder="...">
+                                    <input type="text" class="input-persamaan-obe inp-solusi-43 inp-solusi43-1" data-tipe="persamaan" data-kunci="x4 = 5/3" data-label="Persamaan (4)" placeholder="...">
                                 </div>
                             </div>
                         </div>
@@ -298,13 +298,13 @@
                         <div class="fw-semibold mb-2">Jadi, solusi dari sistem persamaan linear tersebut adalah:</div>
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                             <span>\(x_1 =\)</span>
-                            <input type="text" class="input-sel-obe inp-solusi-43" data-tipe="angka" data-kunci="1/3" data-label="x1" placeholder="...">
+                            <input type="text" class="input-sel-obe inp-solusi-43 inp-solusi43-1" data-tipe="angka" data-kunci="1/3" data-label="x1" placeholder="...">
                             <span>\(,\ x_2 =\)</span>
-                            <input type="text" class="input-sel-obe inp-solusi-43" data-tipe="angka" data-kunci="11/3" data-label="x2" placeholder="...">
+                            <input type="text" class="input-sel-obe inp-solusi-43 inp-solusi43-1" data-tipe="angka" data-kunci="11/3" data-label="x2" placeholder="...">
                             <span>\(,\ x_3 =\)</span>
-                            <input type="text" class="input-sel-obe inp-solusi-43" data-tipe="angka" data-kunci="4/3" data-label="x3" placeholder="...">
+                            <input type="text" class="input-sel-obe inp-solusi-43 inp-solusi43-1" data-tipe="angka" data-kunci="4/3" data-label="x3" placeholder="...">
                             <span>\(,\ x_4 =\)</span>
-                            <input type="text" class="input-sel-obe inp-solusi-43" data-tipe="angka" data-kunci="5/3" data-label="x4" placeholder="...">
+                            <input type="text" class="input-sel-obe inp-solusi-43 inp-solusi43-1" data-tipe="angka" data-kunci="5/3" data-label="x4" placeholder="...">
                         </div>
 
                         <div class="pt-3 border-top d-flex flex-wrap align-items-center gap-2">
@@ -842,10 +842,10 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const keySolusi43 = 'obe_solusi_u{{ auth()->id() }}_s{{ $subbab->id }}_43';
     const keyAkt42 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_42';
-    const keyDraftAkt42 = 'obe_draft_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_42';
     const KUNCI_MINIMIZE_MATRIKS_AKT42 = 'obe_matriks_acuan_minimized_s{{ $subbab->id }}_42';
 
     const totalLangkahAkt42 = 5;
@@ -926,10 +926,36 @@
     let skorMcqAkt42 = {};
     let percobaanIsianAkt42 = {};
 
+    const sinkronSolusi43 = buatSinkronBertahap({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'latihan'])) }},
+        key: keySolusi43,
+        boxId: 'box-solusi-43',
+        prefix: 'solusi43',
+        total: 1,
+        aktif: () => 1,
+        selesai: () => solusi43Selesai,
+        periksaIsian: periksaSolusi43
+    });
+
+    const sinkronAkt42 = buatSinkronBertahap({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'aktivitas'])) }},
+        key: keyAkt42,
+        boxId: 'box-aktivitas-42',
+        prefix: 'akt42',
+        total: totalLangkahAkt42,
+        aktif: () => langkahAktifAkt42,
+        selesai: () => akt42Selesai || selesaiBelumLulusAkt42,
+        periksaIsian: periksaLangkahAkt42
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
-        pulihkanSolusi43();
-        pulihkanAkt42();
-        perbaruiStatusTombolLanjut43();
+        mulaiSinkronSubbab([sinkronSolusi43, sinkronAkt42], 'btn-selesai-subbab43', () => {
+            perbaruiPanelMatriksAkt42();
+            perbaruiStatusTombolLanjut43();
+        });
+        const boxSolusi = document.getElementById('box-solusi-43');
+        boxSolusi.addEventListener('input', () => sinkronSolusi43.catat());
+        boxSolusi.addEventListener('change', () => sinkronSolusi43.catat());
         sinkronVisibilitasPanelMatriks();
 
         const segmenHal2 = document.getElementById('segmen-halaman-2-subbab43');
@@ -1107,6 +1133,7 @@
         const inputs = document.querySelectorAll('.inp-solusi-43');
         if (!isianLengkap(inputs, 'fb-solusi-43')) return;
         percobaanSolusi43 += 1;
+        sinkronSolusi43.catatIsian(1, percobaanSolusi43);
         const fb = document.getElementById('fb-solusi-43');
         let semuaBenar = true;
 
@@ -1134,7 +1161,6 @@
 
         if (semuaBenar) {
             solusi43Selesai = true;
-            localStorage.setItem(keySolusi43, 'true');
             kunciTampilanSolusi43();
             perbaruiStatusTombolLanjut43();
         } else if (percobaanSolusi43 === 1) {
@@ -1142,12 +1168,12 @@
             fb.innerHTML = '<i class="bi bi-exclamation-circle-fill me-1"></i>Masih ada isian yang belum tepat (ditandai merah). Silakan perbaiki (kesempatan ke-2).';
         } else {
             solusi43Selesai = true;
-            localStorage.setItem(keySolusi43, 'true');
             kunciTampilanSolusi43();
             perbaruiStatusTombolLanjut43();
             fb.className = 'small fw-semibold ms-1 text-primary';
             fb.innerHTML = '<i class="bi bi-info-circle-fill me-1"></i>Kesempatan ke-2 selesai. Nilai pada kotak telah dilengkapi sesuai kunci jawaban.';
         }
+        sinkronSolusi43.catat(solusi43Selesai);
     }
 
     function kunciTampilanSolusi43() {
@@ -1166,184 +1192,13 @@
         }
     }
 
-    function pulihkanSolusi43() {
-        if (localStorage.getItem(keySolusi43) === 'true') {
-            solusi43Selesai = true;
-            kunciTampilanSolusi43();
-            perbaruiStatusTombolLanjut43();
-        }
-    }
-
     /* ==================== BAGIAN 2: AKTIVITAS 4.2 ==================== */
     function simpanDraftAkt42() {
-        if (akt42Selesai) return;
-
-        const dataMcq = {};
-        const dataIsian = {};
-
-        for (let s = 1; s <= totalLangkahAkt42; s++) {
-            const radios = document.querySelectorAll(`input[name="akt42_mcq_${s}"]`);
-            let terpilih = null;
-            let radioDisabled = false;
-            radios.forEach(r => {
-                if (r.checked) terpilih = r.value;
-                if (r.disabled) radioDisabled = true;
-            });
-
-            const fbEl = langkahMcqSajaAkt42.includes(s)
-                ? document.getElementById(`akt42-fb-${s}`)
-                : document.getElementById(`akt42-mcq-fb-${s}`);
-
-            const boxIsian = document.getElementById(`akt42-isian-${s}`);
-
-            dataMcq[s] = {
-                terpilih: terpilih,
-                disabled: radioDisabled,
-                fbHtml: fbEl ? fbEl.innerHTML : '',
-                fbClass: fbEl ? fbEl.className : '',
-                isianTerbuka: boxIsian ? !boxIsian.classList.contains('d-none') : false
-            };
-
-            const inputs = document.querySelectorAll(`.inp-akt42-${s}`);
-            if (inputs.length > 0) {
-                const btnCek = document.getElementById(`btn-cek-akt42-${s}`);
-                const fbIsianEl = document.getElementById(`akt42-fb-${s}`);
-                dataIsian[s] = {
-                    btnTersembunyi: btnCek ? btnCek.classList.contains('d-none') : false,
-                    fbHtml: fbIsianEl ? fbIsianEl.innerHTML : '',
-                    fbClass: fbIsianEl ? fbIsianEl.className : '',
-                    fields: Array.from(inputs).map(inp => ({
-                        value: inp.value,
-                        benar: inp.dataset.benar || '',
-                        disabled: inp.disabled
-                    }))
-                };
-            }
-        }
-
-        const statusAkhir = document.getElementById('status-akhir-akt42');
-        const payload = {
-            langkahAktif: langkahAktifAkt42,
-            percobaanMcq: percobaanMcqAkt42,
-            skorMcq: skorMcqAkt42,
-            percobaanIsian: percobaanIsianAkt42,
-            selesaiBelumLulus: selesaiBelumLulusAkt42,
-            nilaiBelumLulus: nilaiBelumLulusAkt42,
-            statusAkhirHtml: statusAkhir ? statusAkhir.innerHTML : '',
-            statusAkhirClass: statusAkhir ? statusAkhir.className : '',
-            mcq: dataMcq,
-            isian: dataIsian
-        };
-
-        try {
-            localStorage.setItem(keyDraftAkt42, JSON.stringify(payload));
-        } catch (e) {}
+        sinkronAkt42.catat(akt42Selesai || selesaiBelumLulusAkt42);
     }
 
-    function pulihkanDraftAkt42() {
-        const raw = localStorage.getItem(keyDraftAkt42);
-        if (!raw) return false;
-
-        try {
-            const draft = JSON.parse(raw);
-            if (!draft || typeof draft !== 'object') return false;
-
-            langkahAktifAkt42 = Math.min(Math.max(Number(draft.langkahAktif) || 1, 1), totalLangkahAkt42);
-            percobaanMcqAkt42 = draft.percobaanMcq || {};
-            skorMcqAkt42 = draft.skorMcq || {};
-            percobaanIsianAkt42 = draft.percobaanIsian || {};
-            selesaiBelumLulusAkt42 = Boolean(draft.selesaiBelumLulus);
-            nilaiBelumLulusAkt42 = draft.nilaiBelumLulus ?? null;
-
-            document.getElementById('progres-akt-42').textContent = `Langkah ${langkahAktifAkt42} / ${totalLangkahAkt42}`;
-
-            if (langkahAktifAkt42 >= 4) document.getElementById('akt42-fase-5')?.classList.remove('d-none');
-
-            for (let s = 1; s <= langkahAktifAkt42; s++) {
-                document.getElementById(`akt42-step-${s}`)?.classList.remove('d-none');
-            }
-
-            for (let s = 1; s <= totalLangkahAkt42; s++) {
-                const m = draft.mcq?.[s];
-                if (m) {
-                    const radios = document.querySelectorAll(`input[name="akt42_mcq_${s}"]`);
-                    radios.forEach(r => {
-                        if (m.terpilih && r.value === m.terpilih) r.checked = true;
-                        if (m.disabled) r.disabled = true;
-                    });
-
-                    const fbEl = langkahMcqSajaAkt42.includes(s)
-                        ? document.getElementById(`akt42-fb-${s}`)
-                        : document.getElementById(`akt42-mcq-fb-${s}`);
-                    if (fbEl && m.fbHtml) {
-                        fbEl.className = m.fbClass || fbEl.className;
-                        fbEl.innerHTML = m.fbHtml;
-                    }
-
-                    if (m.isianTerbuka) {
-                        document.getElementById(`akt42-isian-${s}`)?.classList.remove('d-none');
-                    }
-                }
-
-                const dIsian = draft.isian?.[s];
-                if (dIsian) {
-                    if (dIsian.btnTersembunyi) {
-                        document.getElementById(`btn-cek-akt42-${s}`)?.classList.add('d-none');
-                    }
-                    const fbIsianEl = document.getElementById(`akt42-fb-${s}`);
-                    if (fbIsianEl && dIsian.fbHtml) {
-                        fbIsianEl.className = dIsian.fbClass || fbIsianEl.className;
-                        fbIsianEl.innerHTML = dIsian.fbHtml;
-                    }
-
-                    const inputs = document.querySelectorAll(`.inp-akt42-${s}`);
-                    (dIsian.fields || []).forEach((f, idx) => {
-                        const inp = inputs[idx];
-                        if (!inp) return;
-                        let nilaiPulih = f.value ?? '';
-                        if (f.disabled && inp.dataset.tipe === 'notasi') {
-                            nilaiPulih = nilaiPulih.replace(/\s*<-\s*/g, ' <- ');
-                        }
-                        inp.value = nilaiPulih;
-                        inp.disabled = Boolean(f.disabled);
-                        if (f.benar === 'true') {
-                            inp.dataset.benar = 'true';
-                            inp.classList.add('border-success', 'bg-success-subtle');
-                        } else if (f.benar === 'false') {
-                            inp.dataset.benar = 'false';
-                            inp.classList.add('border-danger', 'bg-danger-subtle');
-                        }
-                    });
-                }
-            }
-
-            const statusAkhir = document.getElementById('status-akhir-akt42');
-            if (selesaiBelumLulusAkt42 && nilaiBelumLulusAkt42 !== null) {
-                const badgeNilai = document.getElementById('badge-nilai-akt42');
-                badgeNilai.textContent = `Nilai: ${nilaiBelumLulusAkt42} / 100`;
-                badgeNilai.classList.remove('d-none');
-                document.getElementById('btn-reset-akt42')?.classList.remove('d-none');
-
-                if (statusAkhir && draft.statusAkhirHtml) {
-                    statusAkhir.className = draft.statusAkhirClass || 'small fw-semibold text-danger';
-                    statusAkhir.innerHTML = draft.statusAkhirHtml;
-                }
-            } else if (statusAkhir) {
-                statusAkhir.className = 'small fw-semibold text-primary';
-                statusAkhir.innerHTML = `<i class="bi bi-cloud-check-fill me-1"></i>Progres Aktivitas 4.2 dipulihkan otomatis (Langkah ${langkahAktifAkt42} / ${totalLangkahAkt42}).`;
-            }
-
-            const wadah = document.getElementById('wadah-fase-akt42');
-            if (wadah && window.MathJax && MathJax.typesetPromise) {
-                MathJax.typesetPromise([wadah]);
-            }
-
-            perbaruiPanelMatriksAkt42();
-            return true;
-        } catch (e) {
-            localStorage.removeItem(keyDraftAkt42);
-            return false;
-        }
+    function ulangSemuaAkt42() {
+        sinkronAkt42.ulang();
     }
 
     function sisipkanSimbolAkt42(targetId, teks) {
@@ -1379,7 +1234,7 @@
             if (window.MathJax && MathJax.typesetPromise) {
                 MathJax.typesetPromise([stepEl]);
             }
-            stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (!sinkronAkt42.sedangPulih()) stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         simpanDraftAkt42();
@@ -1387,6 +1242,7 @@
 
     function jawabMcqLangsungAkt42(step, pilihan, kunci, teksBenar) {
         percobaanMcqAkt42[step] = (percobaanMcqAkt42[step] || 0) + 1;
+        sinkronAkt42.catatMcq(step, percobaanMcqAkt42[step], pilihan);
         const radios = document.querySelectorAll(`input[name="akt42_mcq_${step}"]`);
         const fb = document.getElementById(`akt42-fb-${step}`);
 
@@ -1414,6 +1270,7 @@
 
     function bukaIsianSetelahMcqAkt42(step, pilihan, kunci, teksBenar) {
         percobaanMcqAkt42[step] = (percobaanMcqAkt42[step] || 0) + 1;
+        sinkronAkt42.catatMcq(step, percobaanMcqAkt42[step], pilihan);
         const radios = document.querySelectorAll(`input[name="akt42_mcq_${step}"]`);
         const fb = document.getElementById(`akt42-mcq-fb-${step}`);
 
@@ -1460,6 +1317,7 @@
 
         percobaanIsianAkt42[step] = (percobaanIsianAkt42[step] || 0) + 1;
         const usaha = percobaanIsianAkt42[step];
+        sinkronAkt42.catatIsian(step, usaha);
         const fb = document.getElementById(`akt42-fb-${step}`);
         const btnCek = document.getElementById(`btn-cek-akt42-${step}`);
         let semuaBenar = true;
@@ -1540,12 +1398,8 @@
 
         if (nilai >= 70) {
             akt42Selesai = true;
-            localStorage.setItem(keyAkt42, JSON.stringify({
-                selesai: true,
-                nilai: nilai
-            }));
-            localStorage.removeItem(keyDraftAkt42);
             kunciSelesaiAkt42(nilai);
+            sinkronAkt42.catat(true);
             perbaruiStatusTombolLanjut43();
         } else {
             selesaiBelumLulusAkt42 = true;
@@ -1595,51 +1449,5 @@
         }
     }
 
-    function ulangSemuaAkt42() {
-        localStorage.removeItem(keyAkt42);
-        localStorage.removeItem(keyDraftAkt42);
-        location.reload();
-    }
-
-    function pulihkanAkt42() {
-        const raw = localStorage.getItem(keyAkt42);
-        if (raw) {
-            try {
-                const data = raw === 'true' ? { selesai: true, nilai: 100 } : JSON.parse(raw);
-                if (data && data.selesai) {
-                    akt42Selesai = true;
-                    document.getElementById('akt42-fase-5')?.classList.remove('d-none');
-                    for (let s = 1; s <= totalLangkahAkt42; s++) {
-                        document.getElementById(`akt42-step-${s}`)?.classList.remove('d-none');
-                        document.getElementById(`akt42-isian-${s}`)?.classList.remove('d-none');
-                        document.getElementById(`btn-cek-akt42-${s}`)?.classList.add('d-none');
-                        const kunciRadio = kunciMcqAkt42[s];
-                        document.querySelectorAll(`input[name="akt42_mcq_${s}"]`).forEach(r => {
-                            if (kunciRadio && r.value === kunciRadio) r.checked = true;
-                            r.disabled = true;
-                        });
-                        document.querySelectorAll(`.inp-akt42-${s}`).forEach(inp => {
-                            let kunciUtama = inp.dataset.kunci.split('|')[0];
-                            if (inp.dataset.tipe === 'notasi') {
-                                kunciUtama = kunciUtama.replace(/\s*<-\s*/g, ' <- ');
-                            }
-                            inp.value = kunciUtama;
-                            inp.disabled = true;
-                            inp.classList.add('border-success', 'bg-success-subtle');
-                        });
-                    }
-                    kunciSelesaiAkt42(data.nilai ?? 100);
-                    perbaruiStatusTombolLanjut43();
-                    return;
-                }
-            } catch (e) {
-                localStorage.removeItem(keyAkt42);
-            }
-        }
-
-        if (!pulihkanDraftAkt42()) {
-            perbaruiPanelMatriksAkt42();
-        }
-    }
 </script>
 @endpush

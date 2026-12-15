@@ -226,11 +226,11 @@ class PembelajaranController extends Controller
             }
         }
 
-        // Bab 3 dan Subbab 4.1–4.2: latihan wajib selesai; aktivitas 3.2 harus mencapai batas kelulusan.
-        if (in_array($subbab->kode_subbab, ['3.1', '3.2', '3.3', '4.1', '4.2'], true)) {
+        // Bab 3 dan 4: latihan wajib selesai; aktivitas terkait harus mencapai batas kelulusan.
+        if (in_array($subbab->kode_subbab, ['3.1', '3.2', '3.3', '4.1', '4.2', '4.3'], true)) {
             $progres = $mahasiswa->progresBelajar()->where('subbab_id', $subbab->id)->firstOrFail();
             $latihanSelesai = $progres->data_latihan['hasil']['selesai'] ?? false;
-            $aktivitasSelesai = $subbab->kode_subbab !== '3.3'
+            $aktivitasSelesai = !in_array($subbab->kode_subbab, ['3.3', '4.3'], true)
                 || (($progres->data_aktivitas['hasil']['selesai'] ?? false)
                     && ($progres->data_aktivitas['hasil']['nilai'] ?? 0) >= 70);
             if ($progres->status !== 'selesai' && (!$latihanSelesai || !$aktivitasSelesai)) {
@@ -289,8 +289,8 @@ class PembelajaranController extends Controller
     {
         $kolom = $this->kolomPengerjaan($subbab, $jenis);
         $blok = $this->blokPengerjaan($request, $subbab, $jenis);
-        $bertahap = (in_array($subbab->kode_subbab, ['3.2', '4.2'], true) && $jenis === 'latihan')
-            || ($subbab->kode_subbab === '3.3' && $jenis === 'aktivitas');
+        $bertahap = (in_array($subbab->kode_subbab, ['3.2', '4.2', '4.3'], true) && $jenis === 'latihan')
+            || (in_array($subbab->kode_subbab, ['3.3', '4.3'], true) && $jenis === 'aktivitas');
         $valid = $request->validate([
             'versi' => ['required', 'integer', 'min:0'],
             'periksa' => ['sometimes', 'boolean'],
@@ -306,7 +306,8 @@ class PembelajaranController extends Controller
         }
 
         $reset = (bool) ($valid['reset'] ?? false);
-        abort_if($reset && (!$bertahap || $valid['jawaban'] !== []), 422);
+        abort_if($reset && (!$bertahap || $valid['jawaban'] !== []
+            || ($subbab->kode_subbab === '4.3' && $jenis === 'latihan')), 422);
         $hasilBaru = null;
         if ($bertahap && !$reset) {
             $hasilBaru = $this->periksaPengerjaanBertahap3($jenis, $valid['jawaban'], (bool) ($valid['periksa'] ?? false), $subbab->kode_subbab);
@@ -1063,6 +1064,18 @@ class PembelajaranController extends Controller
         return is_finite($hasil) ? $hasil : null;
     }
 
+    private function persamaanPengerjaanObe(?string $isi, string $kunci): bool
+    {
+        $bersihkan = fn ($s) => str_replace(['₁', '₂', '₃', '₄'], ['1', '2', '3', '4'],
+            preg_replace('/[\s\x{FEFF}_]+/u', '', mb_strtolower((string) $s)));
+        $u = explode('=', $bersihkan($isi));
+        $k = explode('=', $bersihkan($kunci));
+        if (count($u) !== 2 || count($k) !== 2 || $u[0] !== $k[0]) return false;
+        $a = $this->angkaPengerjaanObe($u[1]);
+        $b = $this->angkaPengerjaanObe($k[1]);
+        return $a !== null && $b !== null && abs($a - $b) < 1e-6;
+    }
+
     private function notasiPengerjaanObe(?string $nilai): string
     {
         $s = mb_strtoupper((string) $nilai);
@@ -1155,7 +1168,106 @@ class PembelajaranController extends Controller
     // Kunci per tahap mengikuti urutan isian Blade, termasuk isian hasil perulangan matriks.
     private function periksaPengerjaanBertahap3(string $jenis, array $jawaban, bool $periksa, string $kode): ?array
     {
-        if ($kode === '4.2') {
+        if ($kode === '4.3' && $jenis === 'latihan') {
+            $mcq = [];
+            $kunci = [
+                1 => [
+                    ['persamaan', 'x1 = 1/3'],
+                    ['persamaan', 'x2 = 11/3'],
+                    ['persamaan', 'x3 = 4/3'],
+                    ['persamaan', 'x4 = 5/3'],
+                    ['angka', '1/3'],
+                    ['angka', '11/3'],
+                    ['angka', '4/3'],
+                    ['angka', '5/3'],
+                ],
+            ];
+            $jumlahTahap = 1;
+        } elseif ($kode === '4.3' && $jenis === 'aktivitas') {
+            $mcq = [1 => 'a', 2 => 'b', 3 => 'b', 4 => 'a', 5 => 'b'];
+            $kunci = [
+                2 => [
+                    ['notasi', 'B2 <- 1B3 + B2|B2 <- B3 + B2|B2<-1B3+B2|B2<-B3+B2|B2<-B2+B3|B2<-B2+1B3'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                ],
+                3 => [
+                    ['notasi', 'B1 <- 1/2B3 + B1|B1 <- 0.5B3 + B1|B1<-1/2B3+B1|B1<-0.5B3+B1|B1<-B1+1/2B3|B1<-B1+0.5B3'],
+                    ['angka', '1/2'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1/2'],
+                    ['angka', '1/2'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '5/2'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '5/2'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                ],
+                5 => [
+                    ['notasi', 'B1 <- -1B2 + B1|B1 <- -B2 + B1|B1<--1B2+B1|B1<--B2+B1|B1<-B1-B2|B1<-B1-1B2'],
+                    ['angka', '-1'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '5/2'],
+                    ['angka', '0'],
+                    ['angka', '-1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '5/2'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '5/2'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '5/2'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '5/2'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                ],
+            ];
+            $jumlahTahap = 5;
+        } elseif ($kode === '4.2') {
             $mcq = [1 => 'a', 2 => 'b', 3 => 'a', 4 => 'b', 5 => 'a', 6 => 'b', 7 => 'b', 8 => 'a', 9 => 'b'];
             $kunci = [
                 2 => [
@@ -1806,7 +1918,9 @@ class PembelajaranController extends Controller
                         continue;
                     }
 
-                    if ($tipe === 'notasi') {
+                    if ($tipe === 'persamaan') {
+                        $cocok = $this->persamaanPengerjaanObe($isi, $nilai);
+                    } elseif ($tipe === 'notasi') {
                         $normal = $this->notasiPengerjaanObe($isi);
                         $alternatif = array_map(fn ($v) => $this->notasiPengerjaanObe($v), explode('|', $nilai));
                         $cocok = $normal !== '' && in_array($normal, $alternatif, true);
