@@ -3,7 +3,6 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\PembelajaranController;
-use App\Http\Controllers\PengerjaanController;
 use App\Models\Bab;
 use App\Http\Controllers\KuisController;
 use App\Http\Controllers\DosenController;
@@ -44,9 +43,9 @@ Route::middleware(['auth', 'peran:mahasiswa'])->group(function () {
 
         Route::middleware('akses.subbab')->group(function () {
             Route::get('/subbab/{subbab}', [PembelajaranController::class, 'tampilSubbab'])->name('subbab');
-            Route::get('/subbab/{subbab}/pengerjaan/{jenis}', [PengerjaanController::class, 'ambil'])
+            Route::get('/subbab/{subbab}/pengerjaan/{jenis}', [PembelajaranController::class, 'ambilPengerjaan'])
                 ->whereIn('jenis', ['latihan', 'aktivitas'])->name('pengerjaan.ambil');
-            Route::put('/subbab/{subbab}/pengerjaan/{jenis}', [PengerjaanController::class, 'simpan'])
+            Route::put('/subbab/{subbab}/pengerjaan/{jenis}', [PembelajaranController::class, 'simpanPengerjaan'])
                 ->whereIn('jenis', ['latihan', 'aktivitas'])->name('pengerjaan.simpan');
             Route::post('/subbab/{subbab}/selesai', [PembelajaranController::class, 'selesaikanMateri'])->name('selesai_materi');
             Route::post('/subbab/{subbab}/kuis', [KuisController::class, 'kirimJawaban'])->name('kirim_kuis');
