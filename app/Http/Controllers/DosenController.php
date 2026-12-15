@@ -1026,7 +1026,7 @@ class DosenController extends Controller
             $riwayat->touch();
 
             if ($statusLulusBaru) {
-                $this->progresService->selesaikanSubbab($mahasiswa, $subbab, $skorBaru);
+                $this->progresService->selesaikanSubbab($mahasiswa, $subbab);
             } else {
                 $masihAdaYangLulus = RiwayatKuis::where('pengguna_id', $mahasiswa->id)
                     ->where('subbab_id', $subbab->id)
@@ -1038,7 +1038,6 @@ class DosenController extends Controller
                         ->where('subbab_id', $subbab->id)
                         ->update([
                             'status' => 'terbuka',
-                            'skor_terakhir' => $skorBaru,
                         ]);
                 }
             }

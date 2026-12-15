@@ -142,7 +142,6 @@ class DataUjiKelasPilkomSeeder extends Seeder
                         ],
                         [
                             'status' => 'terbuka',
-                            'jumlah_percobaan' => 0,
                         ]
                     );
                 }
@@ -236,38 +235,25 @@ class DataUjiKelasPilkomSeeder extends Seeder
 
             if ($urutan <= $urutanBatasSelesai) {
                 if (in_array($subbab->jenis, ['kuis', 'evaluasi_akhir'], true)) {
-                    $skor = $this->simpanRiwayatUjianLengkap(
+                    $this->simpanRiwayatUjianLengkap(
                         $mahasiswa,
                         $kelas,
                         $subbab,
                         $pathPdfSumber,
                         $indexUrutan
                     );
-
-                    ProgresBelajar::create([
-                        'pengguna_id' => $mahasiswa->id,
-                        'subbab_id' => $subbab->id,
-                        'status' => 'selesai',
-                        'skor_terakhir' => $skor,
-                        'jumlah_percobaan' => 1,
-                        'waktu_selesai' => now()->subDays(max(1, 12 - $indexUrutan)),
-                    ]);
-                } else {
-                    ProgresBelajar::create([
-                        'pengguna_id' => $mahasiswa->id,
-                        'subbab_id' => $subbab->id,
-                        'status' => 'selesai',
-                        'skor_terakhir' => 100,
-                        'jumlah_percobaan' => 1,
-                        'waktu_selesai' => now()->subDays(max(1, 12 - $indexUrutan)),
-                    ]);
                 }
+
+                ProgresBelajar::create([
+                    'pengguna_id' => $mahasiswa->id,
+                    'subbab_id' => $subbab->id,
+                    'status' => 'selesai',
+                ]);
             } elseif ($subbabBerikutnya && $subbab->id === $subbabBerikutnya->id) {
                 ProgresBelajar::create([
                     'pengguna_id' => $mahasiswa->id,
                     'subbab_id' => $subbab->id,
                     'status' => 'terbuka',
-                    'jumlah_percobaan' => 0,
                 ]);
             }
         }

@@ -200,7 +200,7 @@ class PembelajaranController extends Controller
         }
 
         $mahasiswa = auth()->user();
-        $subbabBerikutnya = $this->progresService->selesaikanSubbab($mahasiswa, $subbab, 100);
+        $subbabBerikutnya = $this->progresService->selesaikanSubbab($mahasiswa, $subbab);
 
         if (!$subbabBerikutnya) {
             return redirect()->route('pembelajaran.subbab', $subbab->id)

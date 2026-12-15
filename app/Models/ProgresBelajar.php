@@ -13,13 +13,6 @@ class ProgresBelajar extends Model
         'pengguna_id',
         'subbab_id',
         'status',
-        'skor_terakhir',
-        'jumlah_percobaan',
-        'waktu_selesai',
-    ];
-
-    protected $casts = [
-        'waktu_selesai' => 'datetime',
     ];
 
     public function pengguna(): BelongsTo

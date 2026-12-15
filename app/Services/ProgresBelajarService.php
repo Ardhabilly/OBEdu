@@ -105,7 +105,7 @@ class ProgresBelajarService
     /**
      * Menandai subbab selesai dan membuka subbab berikutnya (jika masih dalam bab yang sama atau Evaluasi Akhir).
      */
-    public function selesaikanSubbab(Pengguna $mahasiswa, Subbab $subbab, float $skor = 100): ?Subbab
+    public function selesaikanSubbab(Pengguna $mahasiswa, Subbab $subbab): ?Subbab
     {
         $progres = ProgresBelajar::where('pengguna_id', $mahasiswa->id)
             ->where('subbab_id', $subbab->id)
@@ -113,9 +113,6 @@ class ProgresBelajarService
 
         $progres->update([
             'status' => 'selesai',
-            'skor_terakhir' => $skor,
-            'jumlah_percobaan' => $progres->jumlah_percobaan + 1,
-            'waktu_selesai' => now(),
         ]);
 
         $subbabBerikutnya = Subbab::where('urutan_global', $subbab->urutan_global + 1)->first();

@@ -70,7 +70,6 @@ class DummyMahasiswaSeeder extends Seeder
                 RiwayatKuis::where('pengguna_id', $mahasiswa->id)->delete();
 
                 foreach ($semuaSubbab as $urutan => $subbab) {
-                    $skorSubbab = 100;
 
                     if (in_array($subbab->jenis, ['kuis', 'evaluasi_akhir'], true)) {
                         $jenisUjian = $subbab->jenis === 'evaluasi_akhir' ? 'evaluasi_akhir' : 'kuis_bab';
@@ -134,8 +133,6 @@ class DummyMahasiswaSeeder extends Seeder
                         ],
                         [
                             'status' => 'selesai',
-                            'jumlah_percobaan' => 1,
-                            'skor_terakhir' => $skorSubbab,
                         ]
                     );
                 }

@@ -110,15 +110,10 @@ class KuisController extends Controller
                 'durasi_detik' => (int) ($sesiCbt['durasi_detik'] ?? 0),
             ]);
 
-            $progres = ProgresBelajar::firstOrCreate(
+            ProgresBelajar::firstOrCreate(
                 ['pengguna_id' => $mahasiswa->id, 'subbab_id' => $subbab->id],
-                ['status' => 'terbuka', 'jumlah_percobaan' => 0]
+                ['status' => 'terbuka']
             );
-
-            $progres->increment('jumlah_percobaan');
-            if ($progres->skor_terakhir === null) {
-                $progres->update(['skor_terakhir' => 0]);
-            }
 
             Cache::forget($cacheKey);
         });
@@ -258,17 +253,12 @@ class KuisController extends Controller
             }
 
             if ($statusLulus) {
-                $this->progresService->selesaikanSubbab($mahasiswa, $subbab, $skorAkhir);
+                $this->progresService->selesaikanSubbab($mahasiswa, $subbab);
             } else {
-                $progres = ProgresBelajar::firstOrCreate(
+                ProgresBelajar::firstOrCreate(
                     ['pengguna_id' => $mahasiswa->id, 'subbab_id' => $subbab->id],
-                    ['status' => 'terbuka', 'jumlah_percobaan' => 0]
+                    ['status' => 'terbuka']
                 );
-
-                $progres->increment('jumlah_percobaan');
-                if ($progres->skor_terakhir === null || $skorAkhir > $progres->skor_terakhir) {
-                    $progres->update(['skor_terakhir' => $skorAkhir]);
-                }
             }
 
             Cache::forget($cacheKey);
@@ -395,7 +385,7 @@ class KuisController extends Controller
             ]
         );
 
-        $subbabBerikutnya = $this->progresService->selesaikanSubbab($mahasiswa, $subbab, 100);
+        $subbabBerikutnya = $this->progresService->selesaikanSubbab($mahasiswa, $subbab);
 
         if (!$subbabBerikutnya) {
             return redirect()->route('pembelajaran.subbab', $subbab->id)
