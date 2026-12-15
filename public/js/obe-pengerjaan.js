@@ -46,6 +46,7 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal }) {
             const abort = new AbortController();
             const batas = setTimeout(() => abort.abort(), 8000);
             try {
+                const body = JSON.stringify({ versi, ...snapshot });
                 const response = await fetch(url, {
                     method: 'PUT',
                     credentials: 'same-origin',
@@ -54,8 +55,8 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal }) {
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                     },
-                    body: JSON.stringify({ versi, ...snapshot }),
-                    keepalive: true,
+                    body,
+                    keepalive: body.length < 16000,
                     signal: abort.signal
                 });
                 if (response.status === 409) {
@@ -143,7 +144,14 @@ function buatSinkronPengerjaan({ url, key, baca, pulihkan, pulihkanLokal }) {
         if (document.visibilityState === 'hidden') kirim();
     });
 
-    return { mulai, catat, kirim, terverifikasi: () => hasil?.selesai === true };
+    async function reset() {
+        if (!(await kirim())) return false;
+        tertunda = { jawaban: {}, periksa: false, reset: true };
+        simpanCache();
+        return kirim();
+    }
+
+    return { mulai, catat, kirim, reset, terverifikasi: () => hasil?.selesai === true };
 }
 
 // Menyinkronkan isian teks, pilihan, dan checkbox tanpa menambah indikator visual.
@@ -209,4 +217,106 @@ async function mulaiSinkronSubbab(daftar, tombolId, perbarui) {
         }
         form.submit();
     });
+}
+
+// Catat jawaban sebelum pemeriksaan, lalu pulihkan melalui fungsi penilaian asli.
+// Tidak menyimpan HTML, kelas CSS, skor dari klien, atau nilai hasil koreksi sebagai percobaan.
+function buatSinkronBertahap({ url, key, boxId, prefix, total, aktif, selesai, periksaIsian }) {
+    const box = document.getElementById(boxId);
+    let riwayat = {};
+    let memulihkan = false;
+    const fields = step => Array.from(box.querySelectorAll('.inp-' + prefix + '-' + step));
+    const radios = step => Array.from(box.querySelectorAll('input[name="' + prefix + '_mcq_' + step + '"]'));
+
+    function catatMcq(step, usaha, pilihan) {
+        if (!memulihkan) riwayat['m-' + step + '-' + usaha] = pilihan;
+    }
+
+    function catatIsian(step, usaha) {
+        if (memulihkan) return;
+        fields(step).forEach((el, idx) => {
+            riwayat['i-' + step + '-' + usaha + '-' + idx] = el.value;
+        });
+    }
+
+    function baca() {
+        const data = { ...riwayat };
+        const step = aktif();
+        const pilihan = radios(step);
+        if (!selesai() && (!pilihan.length || pilihan.every(el => el.disabled))) {
+            fields(step).forEach((el, idx) => {
+                if (!el.disabled) data['d-' + step + '-' + idx] = el.value;
+            });
+        }
+        return data;
+    }
+
+    function pulihkan(jawaban, hasil) {
+        const data = jawaban || {};
+        const riwayatBaru = Object.fromEntries(Object.entries(data).filter(([id]) => /^[mi]-/.test(id)));
+        if (Object.keys(riwayat).length) {
+            // Hasil biasanya merupakan konfirmasi atas tampilan yang sudah diperiksa.
+            if (Object.keys(riwayat).length === Object.keys(riwayatBaru).length
+                && Object.entries(riwayat).every(([id, nilai]) => riwayatBaru[id] === nilai)) return;
+            // Jangan menjalankan ulang riwayat di atas DOM yang sudah berubah.
+            location.reload();
+            return;
+        }
+        memulihkan = true;
+        try {
+            for (let step = 1; step <= total; step++) {
+                for (let usaha = 1; usaha <= 2; usaha++) {
+                    const pilihan = data['m-' + step + '-' + usaha];
+                    if (!pilihan) break;
+                    const radio = radios(step).find(el => el.value === pilihan);
+                    if (!radio || radio.disabled) break;
+                    radio.checked = true;
+                    radio.onchange();
+                }
+                for (let usaha = 1; usaha <= 2; usaha++) {
+                    if (!Object.hasOwn(data, 'i-' + step + '-' + usaha + '-0')) break;
+                    fields(step).forEach((el, idx) => {
+                        if (!el.disabled) el.value = data['i-' + step + '-' + usaha + '-' + idx] ?? '';
+                    });
+                    periksaIsian(step);
+                }
+                fields(step).forEach((el, idx) => {
+                    const id = 'd-' + step + '-' + idx;
+                    if (!el.disabled && Object.hasOwn(data, id)) el.value = data[id] ?? '';
+                });
+            }
+            riwayat = riwayatBaru;
+        } finally {
+            memulihkan = false;
+        }
+    }
+
+    const sinkron = buatSinkronPengerjaan({
+        url, key: key + '_sinkron_riwayat',
+        baca, pulihkan, pulihkanLokal: () => false
+    });
+    box.inert = true;
+    return {
+        ...sinkron, catatMcq, catatIsian,
+        sedangPulih: () => memulihkan,
+        catat(periksa = false) {
+            if (!memulihkan) sinkron.catat(periksa);
+        },
+        async mulai() {
+            if (!window.OBEduMath?.siap()) {
+                window.alert('Komponen matematika belum tersedia. Muat ulang halaman sebelum melanjutkan.');
+                return;
+            }
+            try { await sinkron.mulai(); } finally { box.inert = false; }
+        },
+        async ulang() {
+            box.inert = true;
+            try {
+                if (await sinkron.reset()) location.reload();
+                else window.alert('Pengerjaan belum dapat diulang. Periksa koneksi atau muat ulang halaman.');
+            } finally {
+                box.inert = false;
+            }
+        }
+    };
 }

@@ -226,10 +226,14 @@ class PembelajaranController extends Controller
             }
         }
 
-        // Pemeriksaan latihan Bab 3 yang sudah diintegrasikan.
-        if (in_array($subbab->kode_subbab, ['3.1', '3.3'], true)) {
+        // Bab 3: latihan wajib selesai; aktivitas 3.2 harus mencapai batas kelulusan.
+        if (in_array($subbab->kode_subbab, ['3.1', '3.2', '3.3'], true)) {
             $progres = $mahasiswa->progresBelajar()->where('subbab_id', $subbab->id)->firstOrFail();
-            if ($progres->status !== 'selesai' && !($progres->data_latihan['hasil']['selesai'] ?? false)) {
+            $latihanSelesai = $progres->data_latihan['hasil']['selesai'] ?? false;
+            $aktivitasSelesai = $subbab->kode_subbab !== '3.3'
+                || (($progres->data_aktivitas['hasil']['selesai'] ?? false)
+                    && ($progres->data_aktivitas['hasil']['nilai'] ?? 0) >= 70);
+            if ($progres->status !== 'selesai' && (!$latihanSelesai || !$aktivitasSelesai)) {
                 return redirect()->route('pembelajaran.subbab', $subbab->id)
                     ->with('peringatan', 'Selesaikan latihan dan pastikan hasilnya tersimpan sebelum melanjutkan.');
             }
@@ -285,10 +289,13 @@ class PembelajaranController extends Controller
     {
         $kolom = $this->kolomPengerjaan($subbab, $jenis);
         $blok = $this->blokPengerjaan($request, $subbab, $jenis);
+        $bertahap = ($subbab->kode_subbab === '3.2' && $jenis === 'latihan')
+            || ($subbab->kode_subbab === '3.3' && $jenis === 'aktivitas');
         $valid = $request->validate([
             'versi' => ['required', 'integer', 'min:0'],
             'periksa' => ['sometimes', 'boolean'],
-            'jawaban' => ['present', 'array', 'max:500'],
+            'reset' => ['sometimes', 'boolean'],
+            'jawaban' => ['present', 'array', $bertahap ? 'max:1000' : 'max:500'],
             'jawaban.*' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -298,8 +305,12 @@ class PembelajaranController extends Controller
             }
         }
 
+        $reset = (bool) ($valid['reset'] ?? false);
+        abort_if($reset && (!$bertahap || $valid['jawaban'] !== []), 422);
         $hasilBaru = null;
-        if ($subbab->kode_subbab === '1.1') {
+        if ($bertahap && !$reset) {
+            $hasilBaru = $this->periksaPengerjaanBertahap3($jenis, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
+        } elseif ($subbab->kode_subbab === '1.1') {
             $hasilBaru = $this->periksaPengerjaan11($jenis, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         } elseif (in_array($subbab->kode_subbab, ['1.2', '1.3', '1.4'], true)) {
             $hasilBaru = $this->periksaPengerjaanBab1($subbab->kode_subbab, $jenis, $blok, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
@@ -309,7 +320,7 @@ class PembelajaranController extends Controller
             $hasilBaru = $this->periksaLatihanBab3($subbab->kode_subbab, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         }
 
-        return DB::transaction(function () use ($subbab, $kolom, $blok, $valid, $hasilBaru) {
+        return DB::transaction(function () use ($subbab, $kolom, $blok, $valid, $hasilBaru, $bertahap, $reset, $jenis) {
             $progres = ProgresBelajar::where('pengguna_id', auth()->id())
                 ->where('subbab_id', $subbab->id)
                 ->lockForUpdate()
@@ -326,6 +337,24 @@ class PembelajaranController extends Controller
                     'jawaban' => $data['draf']['jawaban'] ?? [],
                     'hasil' => $data['hasil'] ?? null,
                 ], 409);
+            }
+
+            // Reset eksplisit mempertahankan mekanisme ulang dari awal.
+            if ($reset) {
+                abort_if($jenis === 'aktivitas' && isset($data['hasil']), 422);
+                $data = ['versi' => $versi + 1, 'draf' => ['jawaban' => []]];
+                $progres->{$kolom} = $data;
+                $progres->save();
+                return response()->json(['versi' => $data['versi'], 'hasil' => null]);
+            }
+
+            // Riwayat percobaan yang telah tersimpan tidak boleh diubah tanpa reset.
+            if ($bertahap && !isset($data['hasil'])) {
+                foreach ($data['draf']['jawaban'] ?? [] as $id => $nilai) {
+                    if (preg_match('/^[mi]-/', $id) && ($valid['jawaban'][$id] ?? null) !== $nilai) {
+                        throw ValidationException::withMessages(['jawaban' => 'Riwayat percobaan tidak dapat diubah.']);
+                    }
+                }
             }
 
             // Hasil yang sudah diverifikasi tidak ditimpa oleh draf baru.
@@ -1093,5 +1122,519 @@ class PembelajaranController extends Controller
         }
 
         return ['selesai' => true, 'jawaban' => $jawaban];
+    }
+
+    // Kunci per tahap mengikuti urutan isian Blade, termasuk isian hasil perulangan matriks.
+    private function periksaPengerjaanBertahap3(string $jenis, array $jawaban, bool $periksa): ?array
+    {
+        if ($jenis === 'latihan') {
+            $mcq = [1 => 'a', 2 => 'b', 3 => 'b', 4 => 'b', 5 => 'b', 6 => 'b', 7 => 'a', 8 => 'b', 9 => 'b', 10 => 'b'];
+            $kunci = [
+            2 => [
+                ['angka', '-1'],
+                ['angka', '1'],
+                ['notasi', 'B2 <- 1B1 + B2|B2 <- B1 + B2|B2<-1B1+B2|B2<-B1+B2|B2<-B2+B1|B2<-B2+1B1'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '2'],
+                ['angka', '-1'],
+                ['angka', '5'],
+                ['angka', '0'],
+                ['angka', '3'],
+                ['angka', '3'],
+                ['angka', '0'],
+                ['angka', '15'],
+                ['angka', '0'],
+                ['angka', '3'],
+                ['angka', '3'],
+                ['angka', '0'],
+                ['angka', '15'],
+            ],
+            3 => [
+                ['angka', '2'],
+                ['angka', '-2'],
+                ['notasi', 'B3 <- -2B1 + B3|B3<--2B1+B3|B3<-B3-2B1|B3<-B3+(-2)B1'],
+                ['angka', '-2'],
+                ['angka', '-2'],
+                ['angka', '-2'],
+                ['angka', '-2'],
+                ['angka', '-4'],
+                ['angka', '2'],
+                ['angka', '-10'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '-2'],
+                ['angka', '5'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '3'],
+                ['angka', '3'],
+                ['angka', '0'],
+                ['angka', '15'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '-2'],
+                ['angka', '5'],
+                ['angka', '2'],
+            ],
+            4 => [
+                ['angka', '1'],
+                ['angka', '-1'],
+                ['notasi', 'B4 <- -1B1 + B4|B4 <- -B1 + B4|B4<--1B1+B4|B4<--B1+B4|B4<-B4-B1|B4<-B4-1B1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '-2'],
+                ['angka', '1'],
+                ['angka', '-5'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '2'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '3'],
+                ['angka', '3'],
+                ['angka', '0'],
+                ['angka', '15'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '-2'],
+                ['angka', '5'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '2'],
+                ['angka', '2'],
+            ],
+            5 => [
+                ['angka', '3'],
+                ['angka', '1/3'],
+                ['notasi', 'B2 <- 1/3B2|B2<-1/3B2|B2<-(1/3)B2'],
+                ['angka', '1/3'],
+                ['angka', '1/3'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '-2'],
+                ['angka', '5'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '2'],
+                ['angka', '2'],
+            ],
+            6 => [
+                ['angka', '-1'],
+                ['angka', '1'],
+                ['notasi', 'B3 <- 1B2 + B3|B3 <- B2 + B3|B3<-1B2+B3|B3<-B2+B3|B3<-B3+B2|B3<-B3+1B2'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '5'],
+                ['angka', '7'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '5'],
+                ['angka', '7'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '2'],
+                ['angka', '2'],
+            ],
+            8 => [
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['notasi', 'B3 <- -1B3|B3 <- -B3|B3<--1B3|B3<--B3'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-5'],
+                ['angka', '-7'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-5'],
+                ['angka', '-7'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '-1'],
+                ['angka', '2'],
+                ['angka', '2'],
+            ],
+            9 => [
+                ['angka', '-1'],
+                ['angka', '1'],
+                ['notasi', 'B4 <- 1B3 + B4|B4 <- B3 + B4|B4<-1B3+B4|B4<-B3+B4|B4<-B4+B3|B4<-B4+1B3'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-5'],
+                ['angka', '-7'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '-3'],
+                ['angka', '-5'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-5'],
+                ['angka', '-7'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '-3'],
+                ['angka', '-5'],
+            ],
+            10 => [
+                ['angka', '-3'],
+                ['angka', '-1/3'],
+                ['notasi', 'B4 <- -1/3B4|B4<--1/3B4|B4<-(-1/3)B4'],
+                ['angka', '-1/3'],
+                ['angka', '-1/3'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '5/3'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-5'],
+                ['angka', '-7'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '5/3'],
+            ],
+        ];
+            $jumlahTahap = 10;
+        } else {
+            $mcq = [1 => 'b', 2 => 'b', 3 => 'b', 4 => 'b', 5 => 'b', 6 => 'b'];
+            $kunci = [
+            1 => [
+                ['notasi', 'B1 <- 1/2B1|B1<-1/2B1|B1<-(1/2)B1'],
+                ['angka', '1/2'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+            ],
+            2 => [
+                ['notasi', 'B2 <- -4B1 + B2|B2<--4B1+B2|B2<-B2-4B1|B2<-B2+(-4)B1'],
+                ['angka', '-4'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+                ['angka', '-4'],
+                ['angka', '-4'],
+                ['angka', '2'],
+                ['angka', '-8'],
+                ['angka', '0'],
+                ['angka', '-3'],
+                ['angka', '3'],
+                ['angka', '3'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '-3'],
+                ['angka', '3'],
+                ['angka', '3'],
+            ],
+            3 => [
+                ['notasi', 'B3 <- 2B1 + B3|B3<-2B1+B3|B3<-B3+2B1'],
+                ['angka', '2'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+                ['angka', '2'],
+                ['angka', '2'],
+                ['angka', '-1'],
+                ['angka', '4'],
+                ['angka', '0'],
+                ['angka', '3'],
+                ['angka', '2'],
+                ['angka', '2'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '-3'],
+                ['angka', '3'],
+                ['angka', '3'],
+                ['angka', '0'],
+                ['angka', '3'],
+                ['angka', '2'],
+                ['angka', '2'],
+            ],
+            4 => [
+                ['notasi', 'B2 <- -1/3B2|B2<--1/3B2|B2<-(-1/3)B2'],
+                ['angka', '-1/3'],
+                ['angka', '0'],
+                ['angka', '-3'],
+                ['angka', '3'],
+                ['angka', '3'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '0'],
+                ['angka', '3'],
+                ['angka', '2'],
+                ['angka', '2'],
+            ],
+            5 => [
+                ['notasi', 'B3 <- -3B2 + B3|B3<--3B2+B3|B3<-B3-3B2|B3<-B3+(-3)B2'],
+                ['angka', '-3'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '0'],
+                ['angka', '3'],
+                ['angka', '2'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '-3'],
+                ['angka', '3'],
+                ['angka', '3'],
+                ['angka', '0'],
+                ['angka', '3'],
+                ['angka', '2'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '5'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '5'],
+            ],
+            6 => [
+                ['notasi', 'B3 <- 1/5B3|B3<-1/5B3|B3<-(1/5)B3'],
+                ['angka', '1/5'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '5'],
+                ['angka', '5'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+            ],
+            7 => [
+                ['angka', '0'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '1'],
+                ['angka', '-1'],
+                ['angka', '-1'],
+                ['angka', '1'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '1'],
+                ['angka', '-1/2'],
+                ['angka', '2'],
+                ['angka', '2'],
+                ['angka', '0'],
+                ['angka', '1'],
+                ['angka', '2'],
+                ['angka', '2'],
+                ['angka', '2'],
+                ['angka', '4'],
+                ['angka', '5'],
+                ['angka', '5/2'],
+                ['angka', '0'],
+                ['angka', '1'],
+            ],
+        ];
+            $jumlahTahap = 7;
+        }
+
+        $terpakai = [];
+        $poin = 0;
+        $total = count($mcq);
+        foreach ($kunci as $fields) $total += count($fields);
+        $tuntas = true;
+        $trim = fn ($v) => preg_replace('/\A[\s\x{FEFF}]+|[\s\x{FEFF}]+\z/u', '', (string) $v);
+
+        for ($s = 1; $s <= $jumlahTahap; $s++) {
+            if (isset($mcq[$s])) {
+                $lulusMcq = false;
+                for ($n = 1; $n <= 2; $n++) {
+                    $id = "m-$s-$n";
+                    if (!array_key_exists($id, $jawaban)) break;
+                    $pilihan = $jawaban[$id];
+                    abort_unless(in_array($pilihan, ['a', 'b'], true), 422);
+                    $terpakai[$id] = true;
+                    if ($pilihan === $mcq[$s]) {
+                        $poin++;
+                        $lulusMcq = true;
+                        break;
+                    }
+                    if ($n === 2) $lulusMcq = true;
+                }
+                if (!$lulusMcq) {
+                    $tuntas = false;
+                    break;
+                }
+            }
+
+            $fields = $kunci[$s] ?? [];
+            if (!$fields) continue;
+            $benar = [];
+            $nilaiTerkunci = [];
+            $lulusIsian = false;
+
+            for ($n = 1; $n <= 2; $n++) {
+                if (!array_key_exists("i-$s-$n-0", $jawaban)) break;
+
+                foreach ($fields as $idx => [$tipe, $nilai]) {
+                    $id = "i-$s-$n-$idx";
+                    $isi = $jawaban[$id] ?? null;
+                    abort_if($trim($isi) === '', 422);
+                    $terpakai[$id] = true;
+                    if (isset($benar[$idx])) {
+                        abort_unless($isi === $nilaiTerkunci[$idx], 422);
+                        continue;
+                    }
+
+                    if ($tipe === 'notasi') {
+                        $normal = $this->notasiPengerjaanObe($isi);
+                        $alternatif = array_map(fn ($v) => $this->notasiPengerjaanObe($v), explode('|', $nilai));
+                        $cocok = $normal !== '' && in_array($normal, $alternatif, true);
+                    } else {
+                        $a = $this->angkaPengerjaanObe($isi);
+                        $b = $this->angkaPengerjaanObe($nilai);
+                        $cocok = $a !== null && $b !== null && abs($a - $b) < 1e-6;
+                    }
+
+                    if ($cocok) {
+                        $benar[$idx] = true;
+                        $nilaiTerkunci[$idx] = $isi;
+                        $poin++;
+                    }
+                }
+
+                if (count($benar) === count($fields) || $n === 2) {
+                    $lulusIsian = true;
+                    break;
+                }
+            }
+
+            if (!$lulusIsian) {
+                // Hanya isian aktif yang belum dikunci boleh menjadi draf.
+                foreach ($fields as $idx => $field) {
+                    $id = "d-$s-$idx";
+                    if (!isset($benar[$idx]) && array_key_exists($id, $jawaban)) $terpakai[$id] = true;
+                }
+                $tuntas = false;
+                break;
+            }
+        }
+
+        // Tolak data langkah mendatang, percobaan tambahan, dan kunci yang tidak dikenal.
+        abort_if(count($terpakai) !== count($jawaban), 422);
+        if (!$periksa || !$tuntas) return null;
+
+        if ($jenis === 'latihan') {
+            return ['selesai' => true, 'jawaban' => $jawaban];
+        }
+        $nilai = (int) round(($poin / $total) * 100);
+        return $nilai >= 70 ? ['selesai' => true, 'nilai' => $nilai, 'jawaban' => $jawaban] : null;
     }
 }

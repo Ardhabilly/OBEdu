@@ -1297,9 +1297,9 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const keyLat32 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_32';
-    const keyDraftLat32 = 'obe_draft_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_32';
     const KUNCI_MINIMIZE_MATRIKS_LAT32 = 'obe_matriks_acuan_minimized_s{{ $subbab->id }}_32';
     const totalLangkahLat32 = 10;
     let lat32Selesai = false;
@@ -1432,10 +1432,24 @@
     let percobaanMcqLat32 = {};
     let percobaanIsianLat32 = {};
 
+    const sinkronLat32 = buatSinkronBertahap({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'latihan'])) }},
+        key: keyLat32,
+        boxId: 'box-latihan-32',
+        prefix: 'lat32',
+        total: totalLangkahLat32,
+        aktif: () => langkahAktifLat32,
+        selesai: () => lat32Selesai,
+        periksaIsian: periksaLangkahLat32
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
         const tersimpanMinimize = sessionStorage.getItem(KUNCI_MINIMIZE_MATRIKS_LAT32) === '1';
         aturMinimizeMatriksLat32(tersimpanMinimize);
-        pulihkanLat32();
+        mulaiSinkronSubbab([sinkronLat32], 'btn-selesai-subbab32', () => {
+            perbaruiPanelMatriksLat32();
+            document.getElementById('btn-selesai-subbab32').disabled = !lat32Selesai;
+        });
 
         const wadah = document.getElementById('wadah-fase-lat32');
         if (wadah) {
@@ -1529,160 +1543,14 @@
         wadahMatriks.innerHTML = html;
     }
 
+
+
     function simpanDraftLat32() {
-        if (lat32Selesai) return;
-
-        const dataMcq = {};
-        const dataIsian = {};
-
-        for (let s = 1; s <= totalLangkahLat32; s++) {
-            const radios = document.querySelectorAll(`input[name="lat32_mcq_${s}"]`);
-            let terpilih = null;
-            let radioDisabled = false;
-            radios.forEach(r => {
-                if (r.checked) terpilih = r.value;
-                if (r.disabled) radioDisabled = true;
-            });
-
-            const fbEl = (s === 1 || s === 7)
-                ? document.getElementById(`lat32-fb-${s}`)
-                : document.getElementById(`lat32-mcq-fb-${s}`);
-
-            const boxIsian = document.getElementById(`lat32-isian-${s}`);
-
-            dataMcq[s] = {
-                terpilih: terpilih,
-                disabled: radioDisabled,
-                fbHtml: fbEl ? fbEl.innerHTML : '',
-                fbClass: fbEl ? fbEl.className : '',
-                isianTerbuka: boxIsian ? !boxIsian.classList.contains('d-none') : false
-            };
-
-            const inputs = document.querySelectorAll(`.inp-lat32-${s}`);
-            if (inputs.length > 0) {
-                const btnCek = document.getElementById(`btn-cek-lat32-${s}`);
-                const fbIsianEl = document.getElementById(`lat32-fb-${s}`);
-                dataIsian[s] = {
-                    btnTersembunyi: btnCek ? btnCek.classList.contains('d-none') : false,
-                    fbHtml: fbIsianEl ? fbIsianEl.innerHTML : '',
-                    fbClass: fbIsianEl ? fbIsianEl.className : '',
-                    fields: Array.from(inputs).map(inp => ({
-                        value: inp.value,
-                        benar: inp.dataset.benar || '',
-                        disabled: inp.disabled
-                    }))
-                };
-            }
-        }
-
-        const payload = {
-            langkahAktif: langkahAktifLat32,
-            percobaanMcq: percobaanMcqLat32,
-            percobaanIsian: percobaanIsianLat32,
-            mcq: dataMcq,
-            isian: dataIsian
-        };
-
-        try {
-            localStorage.setItem(keyDraftLat32, JSON.stringify(payload));
-        } catch (e) {
-            // Abaikan jika penyimpanan lokal penuh
-        }
+        sinkronLat32.catat(lat32Selesai);
     }
 
-    function pulihkanDraftLat32() {
-        const raw = localStorage.getItem(keyDraftLat32);
-        if (!raw) return false;
-
-        try {
-            const draft = JSON.parse(raw);
-            if (!draft || typeof draft !== 'object') return false;
-
-            langkahAktifLat32 = Math.min(Math.max(Number(draft.langkahAktif) || 1, 1), totalLangkahLat32);
-            percobaanMcqLat32 = draft.percobaanMcq || {};
-            percobaanIsianLat32 = draft.percobaanIsian || {};
-
-            document.getElementById('progres-lat-32').textContent = `Langkah ${langkahAktifLat32} / ${totalLangkahLat32}`;
-
-            if (langkahAktifLat32 >= 5) document.getElementById('lat32-fase-2')?.classList.remove('d-none');
-            if (langkahAktifLat32 >= 8) document.getElementById('lat32-fase-3')?.classList.remove('d-none');
-            if (langkahAktifLat32 >= 10) document.getElementById('lat32-fase-4')?.classList.remove('d-none');
-
-            for (let s = 1; s <= langkahAktifLat32; s++) {
-                document.getElementById(`lat32-step-${s}`)?.classList.remove('d-none');
-            }
-
-            for (let s = 1; s <= totalLangkahLat32; s++) {
-                const m = draft.mcq?.[s];
-                if (m) {
-                    const radios = document.querySelectorAll(`input[name="lat32_mcq_${s}"]`);
-                    radios.forEach(r => {
-                        if (m.terpilih && r.value === m.terpilih) r.checked = true;
-                        if (m.disabled) r.disabled = true;
-                    });
-
-                    const fbEl = (s === 1 || s === 7)
-                        ? document.getElementById(`lat32-fb-${s}`)
-                        : document.getElementById(`lat32-mcq-fb-${s}`);
-                    if (fbEl && m.fbHtml) {
-                        fbEl.className = m.fbClass || fbEl.className;
-                        fbEl.innerHTML = m.fbHtml;
-                    }
-
-                    if (m.isianTerbuka) {
-                        document.getElementById(`lat32-isian-${s}`)?.classList.remove('d-none');
-                    }
-                }
-
-                const dIsian = draft.isian?.[s];
-                if (dIsian) {
-                    if (dIsian.btnTersembunyi) {
-                        document.getElementById(`btn-cek-lat32-${s}`)?.classList.add('d-none');
-                    }
-                    const fbIsianEl = document.getElementById(`lat32-fb-${s}`);
-                    if (fbIsianEl && dIsian.fbHtml) {
-                        fbIsianEl.className = dIsian.fbClass || fbIsianEl.className;
-                        fbIsianEl.innerHTML = dIsian.fbHtml;
-                    }
-
-                    const inputs = document.querySelectorAll(`.inp-lat32-${s}`);
-                    (dIsian.fields || []).forEach((f, idx) => {
-                        const inp = inputs[idx];
-                        if (!inp) return;
-                        let nilaiPulih = f.value ?? '';
-                        if (f.disabled && inp.dataset.tipe === 'notasi') {
-                            nilaiPulih = nilaiPulih.replace(/\s*<-\s*/g, ' <- ');
-                        }
-                        inp.value = nilaiPulih;
-                        inp.disabled = Boolean(f.disabled);
-                        if (f.benar === 'true') {
-                            inp.dataset.benar = 'true';
-                            inp.classList.add('border-success', 'bg-success-subtle');
-                        } else if (f.benar === 'false') {
-                            inp.dataset.benar = 'false';
-                            inp.classList.add('border-danger', 'bg-danger-subtle');
-                        }
-                    });
-                }
-            }
-
-            const statusAkhir = document.getElementById('status-akhir-lat32');
-            if (statusAkhir) {
-                statusAkhir.className = 'small fw-semibold text-primary';
-                statusAkhir.innerHTML = `<i class="bi bi-cloud-check-fill me-1"></i>Progres sebelumnya dipulihkan otomatis (Langkah ${langkahAktifLat32} / ${totalLangkahLat32}).`;
-            }
-
-            const wadah = document.getElementById('wadah-fase-lat32');
-            if (wadah && window.MathJax && MathJax.typesetPromise) {
-                MathJax.typesetPromise([wadah]);
-            }
-
-            perbaruiPanelMatriksLat32();
-            return true;
-        } catch (e) {
-            localStorage.removeItem(keyDraftLat32);
-            return false;
-        }
+    function ulangSemuaLat32() {
+        sinkronLat32.ulang();
     }
 
     function sisipkanSimbolObe(targetId, teks) {
@@ -1749,7 +1617,7 @@
             if (window.MathJax && MathJax.typesetPromise) {
                 MathJax.typesetPromise([stepEl]);
             }
-            stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (!sinkronLat32.sedangPulih()) stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         simpanDraftLat32();
@@ -1757,6 +1625,7 @@
 
     function jawabMcqLangsungLat32(step, pilihan, kunci, teksBenar) {
         percobaanMcqLat32[step] = (percobaanMcqLat32[step] || 0) + 1;
+        sinkronLat32.catatMcq(step, percobaanMcqLat32[step], pilihan);
         const radios = document.querySelectorAll(`input[name="lat32_mcq_${step}"]`);
         const fb = document.getElementById(`lat32-fb-${step}`);
 
@@ -1782,6 +1651,7 @@
 
     function bukaIsianSetelahMcqLat32(step, pilihan, kunci, teksBenar) {
         percobaanMcqLat32[step] = (percobaanMcqLat32[step] || 0) + 1;
+        sinkronLat32.catatMcq(step, percobaanMcqLat32[step], pilihan);
         const radios = document.querySelectorAll(`input[name="lat32_mcq_${step}"]`);
         const fb = document.getElementById(`lat32-mcq-fb-${step}`);
 
@@ -1826,6 +1696,7 @@
 
         percobaanIsianLat32[step] = (percobaanIsianLat32[step] || 0) + 1;
         const usaha = percobaanIsianLat32[step];
+        sinkronLat32.catatIsian(step, usaha);
         const fb = document.getElementById(`lat32-fb-${step}`);
         const btnCek = document.getElementById(`btn-cek-lat32-${step}`);
         let semuaBenar = true;
@@ -1877,9 +1748,8 @@
 
     function selesaikanSemuaLat32() {
         lat32Selesai = true;
-        localStorage.setItem(keyLat32, 'true');
-        localStorage.removeItem(keyDraftLat32);
         kunciSelesaiLat32();
+        sinkronLat32.catat(true);
     }
 
     function kunciSelesaiLat32() {
@@ -1900,40 +1770,6 @@
         }
     }
 
-    function ulangSemuaLat32() {
-        localStorage.removeItem(keyLat32);
-        localStorage.removeItem(keyDraftLat32);
-        location.reload();
-    }
 
-    function pulihkanLat32() {
-        if (localStorage.getItem(keyLat32) === 'true') {
-            lat32Selesai = true;
-            ['lat32-fase-2', 'lat32-fase-3', 'lat32-fase-4'].forEach(id => {
-                document.getElementById(id)?.classList.remove('d-none');
-            });
-            for (let s = 1; s <= totalLangkahLat32; s++) {
-                document.getElementById(`lat32-step-${s}`)?.classList.remove('d-none');
-                document.getElementById(`lat32-isian-${s}`)?.classList.remove('d-none');
-                document.getElementById(`btn-cek-lat32-${s}`)?.classList.add('d-none');
-                const kunciRadio = kunciMcqLat32[s];
-                document.querySelectorAll(`input[name="lat32_mcq_${s}"]`).forEach(r => {
-                    if (kunciRadio && r.value === kunciRadio) r.checked = true;
-                    r.disabled = true;
-                });
-                document.querySelectorAll(`.inp-lat32-${s}`).forEach(inp => {
-                    inp.value = inp.dataset.kunci.split('|')[0];
-                    inp.disabled = true;
-                    inp.classList.add('border-success', 'bg-success-subtle');
-                });
-            }
-            kunciSelesaiLat32();
-            return;
-        }
-
-        if (!pulihkanDraftLat32()) {
-            perbaruiPanelMatriksLat32();
-        }
-    }
 </script>
 @endpush

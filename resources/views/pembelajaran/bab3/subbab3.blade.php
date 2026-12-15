@@ -1337,7 +1337,6 @@
 <script>
     const keyLat33 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_33';
     const keyAkt32 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_32';
-    const keyDraftAkt32 = 'obe_draft_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_32';
     const KUNCI_MINIMIZE_MATRIKS_AKT32 = 'obe_matriks_acuan_minimized_akt32_s{{ $subbab->id }}';
 
     let lat33Selesai = false;
@@ -1448,13 +1447,23 @@
         selesai: () => lat33Selesai
     });
 
+    const sinkronAkt32 = buatSinkronBertahap({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'aktivitas'])) }},
+        key: keyAkt32,
+        boxId: 'box-aktivitas-32',
+        prefix: 'akt32',
+        total: totalTahapAkt32,
+        aktif: () => tahapAktifAkt32,
+        selesai: () => akt32Selesai || selesaiBelumLulusAkt32,
+        periksaIsian: periksaLangkahAkt32
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
         const tersimpanMinimize = sessionStorage.getItem(KUNCI_MINIMIZE_MATRIKS_AKT32) === '1';
         aturMinimizeMatriksAkt32(tersimpanMinimize);
         pantauHalamanAktivitas32();
 
-        pulihkanAktivitas32();
-        mulaiSinkronSubbab([sinkronLat33], 'btn-selesai-subbab33', perbaruiTombolLanjutSubbab33);
+        mulaiSinkronSubbab([sinkronLat33, sinkronAkt32], 'btn-selesai-subbab33', perbaruiTombolLanjutSubbab33);
 
         const boxAkt32 = document.getElementById('box-aktivitas-32');
         if (boxAkt32) {
@@ -1699,185 +1708,22 @@
     /* =====================================================================
        AUTO-SAVE DRAFT AKTIVITAS 3.2
        ===================================================================== */
-    function simpanDraftAkt32() {
-        if (akt32Selesai) return;
 
-        const dataMcq = {};
-        const dataIsian = {};
-
-        for (let s = 1; s <= 6; s++) {
-            const radios = document.querySelectorAll(`input[name="akt32_mcq_${s}"]`);
-            let terpilih = null;
-            let radioDisabled = false;
-            radios.forEach(r => {
-                if (r.checked) terpilih = r.value;
-                if (r.disabled) radioDisabled = true;
-            });
-
-            const mcqFbEl = document.getElementById(`akt32-mcq-fb-${s}`);
-            const boxIsian = document.getElementById(`akt32-isian-${s}`);
-
-            dataMcq[s] = {
-                terpilih: terpilih,
-                disabled: radioDisabled,
-                fbHtml: mcqFbEl ? mcqFbEl.innerHTML : '',
-                fbClass: mcqFbEl ? mcqFbEl.className : '',
-                isianTerbuka: boxIsian ? !boxIsian.classList.contains('d-none') : false
-            };
-        }
-
-        for (let s = 1; s <= totalTahapAkt32; s++) {
-            const inputs = document.querySelectorAll(`.inp-akt32-${s}`);
-            const btnCek = document.getElementById(`btn-cek-akt32-${s}`);
-            const fbIsianEl = document.getElementById(`akt32-fb-${s}`);
-
-            dataIsian[s] = {
-                btnTersembunyi: btnCek ? btnCek.classList.contains('d-none') : false,
-                fbHtml: fbIsianEl ? fbIsianEl.innerHTML : '',
-                fbClass: fbIsianEl ? fbIsianEl.className : '',
-                fields: Array.from(inputs).map(inp => ({
-                    value: inp.value,
-                    benar: inp.dataset.benar || '',
-                    disabled: inp.disabled
-                }))
-            };
-        }
-
-        const fbAkhir = document.getElementById('feedback-aktivitas-32');
-        const payload = {
-            tahapAktif: tahapAktifAkt32,
-            percobaanMcq: percobaanMcqAkt32,
-            skorMcq: skorMcqAkt32,
-            percobaanIsian: percobaanIsianAkt32,
-            selesaiBelumLulus: selesaiBelumLulusAkt32,
-            nilaiBelumLulus: nilaiBelumLulusAkt32,
-            feedbackAkhirHtml: fbAkhir ? fbAkhir.innerHTML : '',
-            feedbackAkhirClass: fbAkhir ? fbAkhir.className : '',
-            mcq: dataMcq,
-            isian: dataIsian
-        };
-
-        try {
-            localStorage.setItem(keyDraftAkt32, JSON.stringify(payload));
-        } catch (e) {
-            // Abaikan jika penyimpanan lokal penuh
-        }
-    }
-
-    function pulihkanDraftAkt32() {
-        const raw = localStorage.getItem(keyDraftAkt32);
-        if (!raw) return false;
-
-        try {
-            const draft = JSON.parse(raw);
-            if (!draft || typeof draft !== 'object') return false;
-
-            tahapAktifAkt32 = Math.min(Math.max(Number(draft.tahapAktif) || 1, 1), totalTahapAkt32);
-            percobaanMcqAkt32 = draft.percobaanMcq || {};
-            skorMcqAkt32 = draft.skorMcq || {};
-            percobaanIsianAkt32 = draft.percobaanIsian || {};
-            selesaiBelumLulusAkt32 = Boolean(draft.selesaiBelumLulus);
-            nilaiBelumLulusAkt32 = draft.nilaiBelumLulus ?? null;
-
-            document.getElementById('progres-akt-32').textContent = `Tahap ${tahapAktifAkt32} / ${totalTahapAkt32}`;
-
-            if (tahapAktifAkt32 >= 4) document.getElementById('akt32-fase-2')?.classList.remove('d-none');
-            if (tahapAktifAkt32 >= 6) document.getElementById('akt32-fase-3')?.classList.remove('d-none');
-            if (tahapAktifAkt32 >= 7) document.getElementById('akt32-fase-4')?.classList.remove('d-none');
-
-            for (let s = 1; s <= tahapAktifAkt32; s++) {
-                document.getElementById(`akt32-step-${s}`)?.classList.remove('d-none');
-            }
-
-            for (let s = 1; s <= 6; s++) {
-                const m = draft.mcq?.[s];
-                if (!m) continue;
-
-                const radios = document.querySelectorAll(`input[name="akt32_mcq_${s}"]`);
-                radios.forEach(r => {
-                    if (m.terpilih && r.value === m.terpilih) r.checked = true;
-                    if (m.disabled) r.disabled = true;
-                });
-
-                const mcqFbEl = document.getElementById(`akt32-mcq-fb-${s}`);
-                if (mcqFbEl && m.fbHtml) {
-                    mcqFbEl.className = m.fbClass || mcqFbEl.className;
-                    mcqFbEl.innerHTML = m.fbHtml;
-                }
-
-                if (m.isianTerbuka) {
-                    document.getElementById(`akt32-isian-${s}`)?.classList.remove('d-none');
-                }
-            }
-
-            for (let s = 1; s <= totalTahapAkt32; s++) {
-                const dIsian = draft.isian?.[s];
-                if (!dIsian) continue;
-
-                if (dIsian.btnTersembunyi) {
-                    document.getElementById(`btn-cek-akt32-${s}`)?.classList.add('d-none');
-                }
-
-                const fbIsianEl = document.getElementById(`akt32-fb-${s}`);
-                if (fbIsianEl && dIsian.fbHtml) {
-                    fbIsianEl.className = dIsian.fbClass || fbIsianEl.className;
-                    fbIsianEl.innerHTML = dIsian.fbHtml;
-                }
-
-                const inputs = document.querySelectorAll(`.inp-akt32-${s}`);
-                (dIsian.fields || []).forEach((f, idx) => {
-                    const inp = inputs[idx];
-                    if (!inp) return;
-                    let nilaiPulih = f.value ?? '';
-                    if (f.disabled && inp.dataset.tipe === 'notasi') {
-                        nilaiPulih = nilaiPulih.replace(/\s*<-\s*/g, ' <- ');
-                    }
-                    inp.value = nilaiPulih;
-                    inp.disabled = Boolean(f.disabled);
-                    if (f.benar === 'true') {
-                        inp.dataset.benar = 'true';
-                        inp.classList.add('border-success', 'bg-success-subtle');
-                    } else if (f.benar === 'false') {
-                        inp.dataset.benar = 'false';
-                        inp.classList.add('border-danger', 'bg-danger-subtle');
-                    }
-                });
-            }
-
-            const fbAkhir = document.getElementById('feedback-aktivitas-32');
-            if (selesaiBelumLulusAkt32 && nilaiBelumLulusAkt32 !== null) {
-                const badgeNilai = document.getElementById('badge-nilai-akt32');
-                badgeNilai.textContent = `Nilai: ${nilaiBelumLulusAkt32} / 100`;
-                badgeNilai.classList.remove('d-none');
-                document.getElementById('btn-ulang-akt32')?.classList.remove('d-none');
-
-                if (fbAkhir && draft.feedbackAkhirHtml) {
-                    fbAkhir.className = draft.feedbackAkhirClass || 'small fw-semibold text-danger';
-                    fbAkhir.innerHTML = draft.feedbackAkhirHtml;
-                }
-            } else if (fbAkhir) {
-                fbAkhir.className = 'small fw-semibold text-primary';
-                fbAkhir.innerHTML = `<i class="bi bi-cloud-check-fill me-1"></i>Progres sebelumnya dipulihkan otomatis (Tahap ${tahapAktifAkt32} / ${totalTahapAkt32}).`;
-            }
-
-            const boxAkt32 = document.getElementById('box-aktivitas-32');
-            if (boxAkt32 && window.MathJax && MathJax.typesetPromise) {
-                MathJax.typesetPromise([boxAkt32]);
-            }
-
-            perbaruiPanelMatriksAkt32();
-            return true;
-        } catch (e) {
-            localStorage.removeItem(keyDraftAkt32);
-            return false;
-        }
-    }
 
     /* =====================================================================
        AKTIVITAS 3.2 (BERTAHAP, 2 KESEMPATAN PER LANGKAH, SKOR >= 70)
        ===================================================================== */
+    function simpanDraftAkt32() {
+        sinkronAkt32.catat(akt32Selesai || selesaiBelumLulusAkt32);
+    }
+
+    function ulangSemuaAkt32() {
+        sinkronAkt32.ulang();
+    }
+
     function evaluasiMcqAkt32(step, pilihan, kunci, teksBenar) {
         percobaanMcqAkt32[step] = (percobaanMcqAkt32[step] || 0) + 1;
+        sinkronAkt32.catatMcq(step, percobaanMcqAkt32[step], pilihan);
         const fb = document.getElementById(`akt32-mcq-fb-${step}`);
         const radios = document.querySelectorAll(`input[name="akt32_mcq_${step}"]`);
 
@@ -1926,6 +1772,7 @@
 
         percobaanIsianAkt32[step] = (percobaanIsianAkt32[step] || 0) + 1;
         const usaha = percobaanIsianAkt32[step];
+        sinkronAkt32.catatIsian(step, usaha);
         const fb = document.getElementById(`akt32-fb-${step}`);
         const btnCek = document.getElementById(`btn-cek-akt32-${step}`);
         let semuaBenar = true;
@@ -1995,7 +1842,7 @@
             if (window.MathJax && MathJax.typesetPromise) {
                 MathJax.typesetPromise([stepEl]);
             }
-            stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (!sinkronAkt32.sedangPulih()) stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         simpanDraftAkt32();
@@ -2029,12 +1876,8 @@
 
         if (nilai >= 70) {
             akt32Selesai = true;
-            localStorage.setItem(keyAkt32, JSON.stringify({
-                selesai: true,
-                nilai: nilai
-            }));
-            localStorage.removeItem(keyDraftAkt32);
             kunciSelesaiAkt32(nilai);
+            sinkronAkt32.catat(true);
             perbaruiTombolLanjutSubbab33();
         } else {
             selesaiBelumLulusAkt32 = true;
@@ -2069,48 +1912,6 @@
         fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Aktivitas 3.2 selesai dan tersimpan dengan nilai <strong>${nilai} / 100</strong>!`;
     }
 
-    function ulangSemuaAkt32() {
-        localStorage.removeItem(keyAkt32);
-        localStorage.removeItem(keyDraftAkt32);
-        location.reload();
-    }
 
-    function pulihkanAktivitas32() {
-        const raw = localStorage.getItem(keyAkt32);
-        if (raw) {
-            try {
-                const data = JSON.parse(raw);
-                if (data.selesai) {
-                    akt32Selesai = true;
-                    ['akt32-fase-2', 'akt32-fase-3', 'akt32-fase-4'].forEach(id => {
-                        document.getElementById(id)?.classList.remove('d-none');
-                    });
-                    for (let s = 1; s <= totalTahapAkt32; s++) {
-                        document.getElementById(`akt32-step-${s}`)?.classList.remove('d-none');
-                        document.getElementById(`akt32-isian-${s}`)?.classList.remove('d-none');
-                        document.getElementById(`btn-cek-akt32-${s}`)?.classList.add('d-none');
-                        const kunciRadio = kunciMcqAkt32[s];
-                        document.querySelectorAll(`input[name="akt32_mcq_${s}"]`).forEach(r => {
-                            if (kunciRadio && r.value === kunciRadio) r.checked = true;
-                            r.disabled = true;
-                        });
-                        document.querySelectorAll(`.inp-akt32-${s}`).forEach(inp => {
-                            inp.value = inp.dataset.kunci.split('|')[0];
-                            inp.disabled = true;
-                            inp.classList.add('border-success', 'bg-success-subtle');
-                        });
-                    }
-                    kunciSelesaiAkt32(data.nilai ?? 100);
-                    return;
-                }
-            } catch (e) {
-                localStorage.removeItem(keyAkt32);
-            }
-        }
-
-        if (!pulihkanDraftAkt32()) {
-            perbaruiPanelMatriksAkt32();
-        }
-    }
 </script>
 @endpush
