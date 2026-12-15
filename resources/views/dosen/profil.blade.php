@@ -10,7 +10,7 @@
                 Perbarui identitas akademik Anda (otomatis tercantum pada laporan cetak & Excel rekap nilai) serta pengaturan kata sandi.
             </p>
         </div>
-        <a href="{{ route('dosen.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-3 fw-semibold">
+        <a href="{{ route('dosen.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-3 fw-semibold col-12 col-sm-auto py-2 py-sm-1">
             <i class="bi bi-arrow-left me-1"></i>Kembali ke Dashboard
         </a>
     </div>
@@ -18,13 +18,13 @@
     <div class="row g-4">
         {{-- Kartu 1: Informasi Profil & Identitas Akademik --}}
         <div class="col-lg-7">
-            <div class="kartu-panel p-4 h-100">
+            <div class="kartu-panel p-3 p-md-4 h-100">
                 <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom">
                     <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0"
                          style="width: 56px; height: 56px;">
                         {{ strtoupper(mb_substr($dosen->nama, 0, 1)) }}
                     </div>
-                    <div>
+                    <div class="text-break" style="min-width: 0;">
                         <h5 class="fw-bold mb-0">{{ $dosen->nama }}</h5>
                         <div class="small text-muted">
                             Dosen Pengampu • Mengampu <strong>{{ $daftarKelas->count() }} Kelas</strong>
@@ -88,7 +88,7 @@
                         @enderror
                     </div>
 
-                    <div class="d-flex justify-content-end pt-2 border-top">
+                    <div class="d-grid d-sm-flex justify-content-sm-end pt-2 border-top">
                         <button type="submit" class="btn btn-primary rounded-3 fw-semibold px-4">
                             <i class="bi bi-check-circle-fill me-1"></i>Simpan Perubahan Profil
                         </button>
@@ -99,7 +99,7 @@
 
         {{-- Kartu 2: Ubah Kata Sandi --}}
         <div class="col-lg-5">
-            <div class="kartu-panel p-4 h-100">
+            <div class="kartu-panel p-3 p-md-4 h-100">
                 <h6 class="fw-bold mb-1">
                     <i class="bi bi-shield-lock-fill text-primary me-1"></i>Ubah Kata Sandi
                 </h6>
@@ -121,7 +121,7 @@
                                    name="kata_sandi_lama"
                                    class="form-control @error('kata_sandi_lama') is-invalid @enderror"
                                    required>
-                            <button type="button" class="btn btn-outline-secondary toggle-sandi" data-target="kata_sandi_lama" tabindex="-1">
+                            <button type="button" class="btn btn-outline-secondary toggle-sandi" data-target="kata_sandi_lama" aria-label="Tampilkan atau sembunyikan kata sandi">
                                 <i class="bi bi-eye"></i>
                             </button>
                             @error('kata_sandi_lama')
@@ -141,7 +141,7 @@
                                    class="form-control @error('kata_sandi_baru') is-invalid @enderror"
                                    minlength="8"
                                    required>
-                            <button type="button" class="btn btn-outline-secondary toggle-sandi" data-target="kata_sandi_baru" tabindex="-1">
+                            <button type="button" class="btn btn-outline-secondary toggle-sandi" data-target="kata_sandi_baru" aria-label="Tampilkan atau sembunyikan kata sandi">
                                 <i class="bi bi-eye"></i>
                             </button>
                             @error('kata_sandi_baru')
@@ -161,7 +161,7 @@
                                    class="form-control"
                                    minlength="8"
                                    required>
-                            <button type="button" class="btn btn-outline-secondary toggle-sandi" data-target="kata_sandi_baru_confirmation" tabindex="-1">
+                            <button type="button" class="btn btn-outline-secondary toggle-sandi" data-target="kata_sandi_baru_confirmation" aria-label="Tampilkan atau sembunyikan kata sandi">
                                 <i class="bi bi-eye"></i>
                             </button>
                         </div>

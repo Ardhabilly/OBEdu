@@ -6,6 +6,8 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@include('pembelajaran.partials.responsif_bab1')
+
 @section('konten')
     <style>
         .kartu-drag-persamaan {
@@ -60,6 +62,20 @@
             color: #1e293b;
             padding: 12px 20px;
             font-weight: 700;
+        }
+        @media (max-width: 767.98px) {
+            #bank-kartu-persamaan {
+                min-height: 88px !important;
+            }
+            .zona-drop-persamaan {
+                min-height: 96px;
+            }
+            .kartu-drag-persamaan {
+                min-height: 44px;
+            }
+            #bilah-simbol-akt11 .btn {
+                min-width: 44px;
+            }
         }
     </style>
 
@@ -773,6 +789,25 @@
         } catch (e) {
             localStorage.removeItem(keyAktivitas11);
         }
+    }
+</script>
+
+{{-- Kompatibilitas drag & drop layar sentuh, khusus Latihan 1.1. --}}
+<script type="module">
+    const areaLatihan = document.getElementById('box-latihan-11');
+
+    if (areaLatihan) {
+        import('https://cdn.jsdelivr.net/npm/@dragdroptouch/drag-drop-touch@2.0.3/dist/drag-drop-touch.esm.min.js')
+            .then(({ enableDragDropTouch }) => {
+                enableDragDropTouch(areaLatihan, areaLatihan, {
+                    forceListen: true,
+                    allowDragScroll: true
+                });
+            })
+            .catch(error => {
+                // Drag & drop bawaan browser dan fungsi latihan asli tetap tersedia.
+                console.warn('Dukungan drag & drop layar sentuh belum dapat dimuat.', error);
+            });
     }
 </script>
 @endpush

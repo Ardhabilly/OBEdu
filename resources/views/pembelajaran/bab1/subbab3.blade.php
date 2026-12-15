@@ -6,6 +6,8 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@include('pembelajaran.partials.responsif_bab1')
+
 @section('konten')
     <style>
         .box-aktivitas-modul {
@@ -27,6 +29,20 @@
             background-color: #ffffff;
             min-height: 360px;
             width: 100%;
+        }
+        @media (max-width: 767.98px) {
+            .wadah-geogebra {
+                min-height: 360px;
+                max-width: 100%;
+                overflow-x: auto;
+                overflow-y: hidden;
+            }
+            .wadah-geogebra > iframe {
+                display: block;
+                width: 100%;
+                height: 360px;
+                border: 0;
+            }
         }
     </style>
 

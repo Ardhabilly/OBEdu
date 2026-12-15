@@ -6,6 +6,10 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@if ((int) ($subbab->bab?->nomor_bab ?? 1) === 1)
+    @include('pembelajaran.partials.responsif_bab1')
+@endif
+
 @section('konten')
     @php
         $nomorBab = (int) ($subbab->bab?->nomor_bab ?? 1);
