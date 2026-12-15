@@ -240,13 +240,68 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const keyLat41 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_41';
     let lat41Selesai = false;
     let kartuTerpilih41 = null;
 
-    document.addEventListener('DOMContentLoaded', function () {
-        pulihkanLatihan41();
+    function bacaLatihan41() {
+        return Object.fromEntries(Array.from(document.querySelectorAll('#box-latihan-41 .kartu-matriks-drag'))
+            .map(kartu => [kartu.dataset.id, kartu.dataset.penempatan || 'asal']));
+    }
+
+    function terapkanLatihan41(jawaban, hasil) {
+        for (const id of ['A', 'B', 'C', 'D', 'E']) {
+            const kartu = document.getElementById('item-matriks-' + id);
+            const kategori = jawaban?.[id];
+            if (kategori === 'tereduksi' || kategori === 'bukan') {
+                kartu.dataset.penempatan = kategori;
+                document.getElementById('zona-' + kategori).appendChild(kartu);
+            } else {
+                delete kartu.dataset.penempatan;
+                document.getElementById('daftar-matriks-asal').appendChild(kartu);
+            }
+        }
+        perbaruiPetunjukZona41();
+        if (hasil?.selesai) {
+            lat41Selesai = true;
+            kunciTampilanLatihan41();
+        }
+    }
+
+    const sinkronLat41 = buatSinkronPengerjaan({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'latihan'])) }},
+        key: keyLat41 + '_sinkron',
+        baca: bacaLatihan41,
+        pulihkan: terapkanLatihan41,
+        pulihkanLokal: (jawaban = null) => {
+            try {
+                const data = JSON.parse(localStorage.getItem(keyLat41));
+                if (data === true) {
+                    const lama = { A: 'tereduksi', B: 'bukan', C: 'tereduksi', D: 'bukan', E: 'tereduksi' };
+                    if (jawaban && !Object.keys(lama).every(id => lama[id] === jawaban[id])) return false;
+                    terapkanLatihan41(lama, { selesai: true });
+                    return lat41Selesai;
+                }
+                if (!data?.selesai || !data.jawaban) return false;
+                if (jawaban && !['A', 'B', 'C', 'D', 'E'].every(id => data.jawaban[id] === jawaban[id])) return false;
+                terapkanLatihan41(data.jawaban, data);
+                return lat41Selesai;
+            } catch (e) { return false; }
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', async function () {
+        const box = document.getElementById('box-latihan-41');
+        box.inert = true;
+        try {
+            await mulaiSinkronSubbab([sinkronLat41], 'btn-selesai-subbab41', () => {
+                document.getElementById('btn-selesai-subbab41').disabled = !lat41Selesai;
+            });
+        } finally {
+            box.inert = false;
+        }
     });
 
     function mulaiDrag41(ev) {
@@ -323,6 +378,7 @@
         delete kartu.dataset.penempatan;
         document.getElementById('daftar-matriks-asal').appendChild(kartu);
         perbaruiPetunjukZona41();
+        sinkronLat41.catat();
     }
 
     function pindahkanKartuKeZona41(id, kategori) {
@@ -334,6 +390,7 @@
         kartu.dataset.penempatan = kategori;
         zona.appendChild(kartu);
         perbaruiPetunjukZona41();
+        sinkronLat41.catat();
     }
 
     function perbaruiPetunjukZona41() {
@@ -388,13 +445,14 @@
 
         if (semuaBenar) {
             lat41Selesai = true;
-            localStorage.setItem(keyLat41, 'true');
+            try { localStorage.setItem(keyLat41, JSON.stringify({ selesai: true, jawaban: bacaLatihan41() })); } catch (e) {}
             kunciTampilanLatihan41();
         } else {
             document.getElementById('btn-ulang-lat-41').classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Masih ada pengelompokan matriks yang keliru (ditandai merah). Tekan <strong>Ulang</strong> untuk memperbaiki.';
         }
+        sinkronLat41.catat(true);
     }
 
     function ulangLatihan41() {
@@ -410,6 +468,7 @@
         perbaruiPetunjukZona41();
         document.getElementById('btn-ulang-lat-41').classList.add('d-none');
         document.getElementById('fb-lat-41').innerHTML = '';
+        sinkronLat41.catat();
     }
 
     function kunciTampilanLatihan41() {
@@ -443,11 +502,5 @@
         }
     }
 
-    function pulihkanLatihan41() {
-        if (localStorage.getItem(keyLat41) === 'true') {
-            lat41Selesai = true;
-            kunciTampilanLatihan41();
-        }
-    }
 </script>
 @endpush

@@ -226,8 +226,8 @@ class PembelajaranController extends Controller
             }
         }
 
-        // Bab 3: latihan wajib selesai; aktivitas 3.2 harus mencapai batas kelulusan.
-        if (in_array($subbab->kode_subbab, ['3.1', '3.2', '3.3'], true)) {
+        // Bab 3 dan Subbab 4.1: latihan wajib selesai; aktivitas 3.2 harus mencapai batas kelulusan.
+        if (in_array($subbab->kode_subbab, ['3.1', '3.2', '3.3', '4.1'], true)) {
             $progres = $mahasiswa->progresBelajar()->where('subbab_id', $subbab->id)->firstOrFail();
             $latihanSelesai = $progres->data_latihan['hasil']['selesai'] ?? false;
             $aktivitasSelesai = $subbab->kode_subbab !== '3.3'
@@ -318,6 +318,8 @@ class PembelajaranController extends Controller
             $hasilBaru = $this->periksaPengerjaan22($jenis, $blok, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         } elseif ($jenis === 'latihan' && in_array($subbab->kode_subbab, ['3.1', '3.3'], true)) {
             $hasilBaru = $this->periksaLatihanBab3($subbab->kode_subbab, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
+        } elseif ($jenis === 'latihan' && $subbab->kode_subbab === '4.1') {
+            $hasilBaru = $this->periksaLatihan41($valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         }
 
         return DB::transaction(function () use ($subbab, $kolom, $blok, $valid, $hasilBaru, $bertahap, $reset, $jenis) {
@@ -1119,6 +1121,32 @@ class PembelajaranController extends Controller
                 $b = $this->angkaPengerjaanObe($nilai);
                 if ($a === null || $b === null || abs($a - $b) >= 1e-6) return null;
             }
+        }
+
+        return ['selesai' => true, 'jawaban' => $jawaban];
+    }
+
+    private function periksaLatihan41(array $jawaban, bool $periksa): ?array
+    {
+        $kunci = [
+            'A' => 'tereduksi',
+            'B' => 'bukan',
+            'C' => 'tereduksi',
+            'D' => 'bukan',
+            'E' => 'tereduksi',
+        ];
+
+        foreach ($jawaban as $id => $nilai) {
+            if (!array_key_exists($id, $kunci)
+                || !in_array($nilai, ['asal', 'tereduksi', 'bukan'], true)) {
+                throw ValidationException::withMessages(['jawaban' => 'Identitas atau isi jawaban latihan tidak valid.']);
+            }
+        }
+
+        if (!$periksa) return null;
+
+        foreach ($kunci as $id => $nilai) {
+            if (($jawaban[$id] ?? null) !== $nilai) return null;
         }
 
         return ['selesai' => true, 'jawaban' => $jawaban];
