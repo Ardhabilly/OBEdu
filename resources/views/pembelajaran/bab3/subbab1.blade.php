@@ -355,6 +355,10 @@
 
         const semuaKartu = document.querySelectorAll('.kartu-matriks-drag');
         const fb = document.getElementById('fb-lat-31');
+        if (Array.from(semuaKartu).some(kartu => !kartu.dataset.penempatan)) {
+            tampilkanPesanIsian('fb-lat-31', 'Tempatkan seluruh matriks sebelum melakukan pemeriksaan.');
+            return;
+        }
         let belumDitempatkan = 0;
         let semuaBenar = true;
 

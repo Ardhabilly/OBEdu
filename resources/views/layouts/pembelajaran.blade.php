@@ -416,6 +416,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mathjs@15.3.0/lib/browser/math.min.js"></script>
     <script src="{{ asset('js/obe-math.js') }}"></script>
+    <script src="{{ asset('js/obe-isian.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <!-- Mesin Pagination Materi Client-Side -->

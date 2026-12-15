@@ -1621,6 +1621,7 @@
         if (!pastikanMathObeSiap('fb-lat-33')) return;
 
         const inputs = document.querySelectorAll('.input-lat-33');
+        if (!isianLengkap(inputs, 'fb-lat-33')) return;
         const fb = document.getElementById('fb-lat-33');
         const btnUlang = document.getElementById('btn-ulang-lat-33');
         let semuaBenar = true;
@@ -1911,10 +1912,11 @@
         // Jangan kurangi kesempatan menjawab jika Math.js belum tersedia.
         if (!pastikanMathObeSiap(`akt32-fb-${step}`)) return;
 
+        const inputs = document.querySelectorAll(`.inp-akt32-${step}`);
+        if (!isianLengkap(inputs, `akt32-fb-${step}`)) return;
+
         percobaanIsianAkt32[step] = (percobaanIsianAkt32[step] || 0) + 1;
         const usaha = percobaanIsianAkt32[step];
-
-        const inputs = document.querySelectorAll(`.inp-akt32-${step}`);
         const fb = document.getElementById(`akt32-fb-${step}`);
         const btnCek = document.getElementById(`btn-cek-akt32-${step}`);
         let semuaBenar = true;

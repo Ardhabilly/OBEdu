@@ -1104,8 +1104,9 @@
         if (solusi43Selesai) return;
         if (!pastikanMathObeSiap('fb-solusi-43')) return;
 
-        percobaanSolusi43 += 1;
         const inputs = document.querySelectorAll('.inp-solusi-43');
+        if (!isianLengkap(inputs, 'fb-solusi-43')) return;
+        percobaanSolusi43 += 1;
         const fb = document.getElementById('fb-solusi-43');
         let semuaBenar = true;
 
@@ -1454,10 +1455,11 @@
         // Jangan kurangi kesempatan menjawab jika Math.js belum tersedia.
         if (!pastikanMathObeSiap(`akt42-fb-${step}`)) return;
 
+        const inputs = document.querySelectorAll(`.inp-akt42-${step}`);
+        if (!isianLengkap(inputs, `akt42-fb-${step}`)) return;
+
         percobaanIsianAkt42[step] = (percobaanIsianAkt42[step] || 0) + 1;
         const usaha = percobaanIsianAkt42[step];
-
-        const inputs = document.querySelectorAll(`.inp-akt42-${step}`);
         const fb = document.getElementById(`akt42-fb-${step}`);
         const btnCek = document.getElementById(`btn-cek-akt42-${step}`);
         let semuaBenar = true;

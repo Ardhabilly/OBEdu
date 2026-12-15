@@ -1221,6 +1221,7 @@
         if (!pastikanMathObeSiap('fb-lat-' + kode)) return;
 
         const inputs = document.querySelectorAll('.input-lat-' + kode);
+        if (!isianLengkap(inputs, 'fb-lat-' + kode)) return;
         const fb = document.getElementById('fb-lat-' + kode);
         const btnUlang = document.getElementById('btn-ulang-lat-' + kode);
         let semuaBenar = true;
@@ -1319,6 +1320,7 @@
         if (!pastikanMathObeSiap('feedback-aktivitas-21')) return;
 
         const inputs = document.querySelectorAll('.input-akt21');
+        if (!isianLengkap(inputs, 'feedback-aktivitas-21')) return;
         let total = inputs.length;
         let benar = 0;
 

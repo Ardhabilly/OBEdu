@@ -1821,10 +1821,11 @@
         // Jangan kurangi kesempatan menjawab jika Math.js belum tersedia.
         if (!pastikanMathObeSiap(`lat32-fb-${step}`)) return;
 
+        const inputs = document.querySelectorAll(`.inp-lat32-${step}`);
+        if (!isianLengkap(inputs, `lat32-fb-${step}`)) return;
+
         percobaanIsianLat32[step] = (percobaanIsianLat32[step] || 0) + 1;
         const usaha = percobaanIsianLat32[step];
-
-        const inputs = document.querySelectorAll(`.inp-lat32-${step}`);
         const fb = document.getElementById(`lat32-fb-${step}`);
         const btnCek = document.getElementById(`btn-cek-lat32-${step}`);
         let semuaBenar = true;

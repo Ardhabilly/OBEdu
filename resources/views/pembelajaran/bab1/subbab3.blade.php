@@ -609,6 +609,8 @@
 
     function cekLatihan13() {
         if (latihan13Selesai) return;
+        if (!isianLengkap(document.querySelectorAll('select[id^="lat13-"]'), 'feedback-latihan-13')) return;
+        if (!pilihanLengkap('.lat13-cek', 'feedback-latihan-13')) return;
 
         const semuaBenar = validasiLatihan13();
         const fb = document.getElementById('feedback-latihan-13');
@@ -743,6 +745,8 @@
 
     function cekAktivitas13() {
         if (aktivitas13Selesai) return;
+        if (!isianLengkap(document.querySelectorAll('select[id^="akt13-"]'), 'feedback-aktivitas-13')) return;
+        if (!pilihanLengkap('.akt13-cek', 'feedback-aktivitas-13')) return;
 
         const nilai = hitungNilaiAktivitas13();
         const fb = document.getElementById('feedback-aktivitas-13');

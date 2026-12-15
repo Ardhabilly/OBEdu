@@ -1578,10 +1578,11 @@
         // Jangan kurangi kesempatan menjawab jika Math.js belum tersedia.
         if (!pastikanMathObeSiap(`lat42-fb-${step}`)) return;
 
+        const inputs = document.querySelectorAll(`.inp-lat42-${step}`);
+        if (!isianLengkap(inputs, `lat42-fb-${step}`)) return;
+
         percobaanIsianLat42[step] = (percobaanIsianLat42[step] || 0) + 1;
         const usaha = percobaanIsianLat42[step];
-
-        const inputs = document.querySelectorAll(`.inp-lat42-${step}`);
         const fb = document.getElementById(`lat42-fb-${step}`);
         const btnCek = document.getElementById(`btn-cek-lat42-${step}`);
         let semuaBenar = true;

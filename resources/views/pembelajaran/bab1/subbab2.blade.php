@@ -542,6 +542,8 @@
 
     function cekLatihan12() {
         if (latihan12Selesai) return;
+        const inputs = document.querySelectorAll('input[id^="latA-"], input[id^="latB-"], select[id^="latA-"], select[id^="latB-"]');
+        if (!isianLengkap(inputs, 'feedback-latihan-12')) return;
 
         const semuaBenar = validasiSemuaLatihan12();
         const fb = document.getElementById('feedback-latihan-12');
@@ -659,6 +661,9 @@
 
     function cekAktivitas12() {
         if (aktivitas12Selesai) return;
+        const inputs = document.querySelectorAll('input[type="text"][id^="akt12-"], select[id^="akt12-"]');
+        if (!isianLengkap(inputs, 'feedback-aktivitas-12')) return;
+        if (!pilihanLengkap('.akt12-cek', 'feedback-aktivitas-12')) return;
 
         const nilai = hitungDanTandaiAktivitas12();
         const fb = document.getElementById('feedback-aktivitas-12');

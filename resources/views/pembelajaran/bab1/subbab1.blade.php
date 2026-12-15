@@ -500,6 +500,11 @@
         const fb = document.getElementById('feedback-drag-persamaan');
         const btnUlang = document.getElementById('btn-ulang-latihan-11');
 
+        if (bank.querySelector('.kartu-drag-persamaan')) {
+            tampilkanPesanIsian('feedback-drag-persamaan', 'Tempatkan seluruh kartu persamaan sebelum melakukan pemeriksaan.');
+            return;
+        }
+
         let jumlahBenar = 0;
         let adaSalahDiZona = false;
 
@@ -653,6 +658,12 @@
         const s2b = document.getElementById('akt11-2b');
         const s3a = document.getElementById('akt11-3a');
         const s3b = document.getElementById('akt11-3b');
+
+        const inputs = [s1a, s1b, s2a, s3a];
+        // Isian lanjutan hanya wajib jika ditampilkan.
+        if (s2a.value === 'Persamaan Non-linear') inputs.push(s2b);
+        if (s3a.value === 'Persamaan Non-linear') inputs.push(s3b);
+        if (!isianLengkap(inputs, 'feedback-aktivitas-11')) return;
 
         let jumlahBenar = 0;
 

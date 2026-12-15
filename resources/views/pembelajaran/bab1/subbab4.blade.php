@@ -1215,6 +1215,8 @@
 
     function cekLangkah14() {
         if (status14.langkah) return;
+        const inputs = ['l3-kiri', ...Object.keys(kunciLangkahExact)].map(id => document.getElementById(id));
+        if (!isianLengkap(inputs, 'feedback-langkah-14')) return;
         if (validasiLangkah14()) {
             status14.langkah = true;
             const jawaban = { 'l3-kiri': document.getElementById('l3-kiri').value };
@@ -1270,6 +1272,8 @@
 
     function cekLat14A() {
         if (status14.latA) return;
+        const inputs = Object.keys(kunciLatAExact).map(id => document.getElementById(id));
+        if (!isianLengkap(inputs, 'feedback-lat14-a')) return;
         if (validasiLat14A()) {
             status14.latA = true;
             const jawaban = {};
@@ -1322,6 +1326,8 @@
 
     function cekLat14B() {
         if (status14.latB) return;
+        const inputs = Object.keys(kunciLatBExact).map(id => document.getElementById(id));
+        if (!isianLengkap(inputs, 'feedback-lat14-b')) return;
         if (validasiLat14B()) {
             status14.latB = true;
             const jawaban = {};
@@ -1377,6 +1383,8 @@
 
     function cekLat14C() {
         if (status14.latC) return;
+        const inputs = [...Object.keys(kunciLatCMatriks), ...Object.keys(kunciLatCPersamaan)].map(id => document.getElementById(id));
+        if (!isianLengkap(inputs, 'feedback-lat14-c')) return;
         if (validasiLat14C()) {
             status14.latC = true;
             const jawaban = {};
@@ -1459,6 +1467,8 @@
 
     function cekAktivitas14() {
         if (status14.akt) return;
+        const inputs = [...Object.keys(kunciAkt14Matriks), ...Object.keys(kunciAkt14Persamaan)].map(id => document.getElementById(id));
+        if (!isianLengkap(inputs, 'feedback-aktivitas-14')) return;
 
         const nilai = hitungNilaiAkt14();
         const fb = document.getElementById('feedback-aktivitas-14');
