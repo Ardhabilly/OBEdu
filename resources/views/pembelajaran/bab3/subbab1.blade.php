@@ -243,13 +243,62 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const keyLat31 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_31';
     let lat31Selesai = false;
     let kartuTerpilih31 = null;
 
-    document.addEventListener('DOMContentLoaded', function () {
-        pulihkanLatihan31();
+    function bacaLatihan31() {
+        return Object.fromEntries(Array.from(document.querySelectorAll('#box-latihan-31 .kartu-matriks-drag'))
+            .map(kartu => [kartu.dataset.id, kartu.dataset.penempatan || 'asal']));
+    }
+
+    function terapkanLatihan31(jawaban, hasil) {
+        for (const id of ['A', 'B', 'C', 'D', 'E']) {
+            const kartu = document.getElementById('item-matriks-' + id);
+            const kategori = jawaban?.[id];
+            if (kategori === 'eselon' || kategori === 'bukan') {
+                kartu.dataset.penempatan = kategori;
+                document.getElementById('zona-' + kategori).appendChild(kartu);
+            } else {
+                delete kartu.dataset.penempatan;
+                document.getElementById('daftar-matriks-asal').appendChild(kartu);
+            }
+        }
+        perbaruiPetunjukZona31();
+        if (hasil?.selesai) {
+            lat31Selesai = true;
+            kunciTampilanLatihan31();
+        }
+    }
+
+    const sinkronLat31 = buatSinkronPengerjaan({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'latihan'])) }},
+        key: keyLat31 + '_sinkron',
+        baca: bacaLatihan31,
+        pulihkan: terapkanLatihan31,
+        pulihkanLokal: (jawaban = null) => {
+            try {
+                const data = JSON.parse(localStorage.getItem(keyLat31));
+                if (!data?.selesai || !data.jawaban) return false;
+                if (jawaban && !['A', 'B', 'C', 'D', 'E'].every(id => data.jawaban[id] === jawaban[id])) return false;
+                terapkanLatihan31(data.jawaban, data);
+                return lat31Selesai;
+            } catch (e) { return false; }
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', async function () {
+        const box = document.getElementById('box-latihan-31');
+        box.inert = true;
+        try {
+            await mulaiSinkronSubbab([sinkronLat31], 'btn-selesai-subbab31', () => {
+                document.getElementById('btn-selesai-subbab31').disabled = !lat31Selesai;
+            });
+        } finally {
+            box.inert = false;
+        }
     });
 
     function mulaiDrag31(ev) {
@@ -326,6 +375,7 @@
         delete kartu.dataset.penempatan;
         document.getElementById('daftar-matriks-asal').appendChild(kartu);
         perbaruiPetunjukZona31();
+        sinkronLat31.catat();
     }
 
     function pindahkanKartuKeZona31(id, kategori) {
@@ -337,6 +387,7 @@
         kartu.dataset.penempatan = kategori;
         zona.appendChild(kartu);
         perbaruiPetunjukZona31();
+        sinkronLat31.catat();
     }
 
     function perbaruiPetunjukZona31() {
@@ -391,13 +442,14 @@
 
         if (semuaBenar) {
             lat31Selesai = true;
-            localStorage.setItem(keyLat31, 'true');
+            try { localStorage.setItem(keyLat31, JSON.stringify({ selesai: true, jawaban: bacaLatihan31() })); } catch (e) {}
             kunciTampilanLatihan31();
         } else {
             document.getElementById('btn-ulang-lat-31').classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Masih ada pengelompokan matriks yang keliru (ditandai merah). Tekan <strong>Ulang</strong> untuk memperbaiki.';
         }
+        sinkronLat31.catat(true);
     }
 
     function ulangLatihan31() {
@@ -413,6 +465,7 @@
         perbaruiPetunjukZona31();
         document.getElementById('btn-ulang-lat-31').classList.add('d-none');
         document.getElementById('fb-lat-31').innerHTML = '';
+        sinkronLat31.catat();
     }
 
     function kunciTampilanLatihan31() {
@@ -446,11 +499,5 @@
         }
     }
 
-    function pulihkanLatihan31() {
-        if (localStorage.getItem(keyLat31) === 'true') {
-            lat31Selesai = true;
-            kunciTampilanLatihan31();
-        }
-    }
 </script>
 @endpush

@@ -226,6 +226,15 @@ class PembelajaranController extends Controller
             }
         }
 
+        // Pemeriksaan latihan Bab 3 yang sudah diintegrasikan.
+        if (in_array($subbab->kode_subbab, ['3.1', '3.3'], true)) {
+            $progres = $mahasiswa->progresBelajar()->where('subbab_id', $subbab->id)->firstOrFail();
+            if ($progres->status !== 'selesai' && !($progres->data_latihan['hasil']['selesai'] ?? false)) {
+                return redirect()->route('pembelajaran.subbab', $subbab->id)
+                    ->with('peringatan', 'Selesaikan latihan dan pastikan hasilnya tersimpan sebelum melanjutkan.');
+            }
+        }
+
         $subbabBerikutnya = $this->progresService->selesaikanSubbab($mahasiswa, $subbab);
 
         if (!$subbabBerikutnya) {
@@ -296,6 +305,8 @@ class PembelajaranController extends Controller
             $hasilBaru = $this->periksaPengerjaanBab1($subbab->kode_subbab, $jenis, $blok, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         } elseif ($subbab->kode_subbab === '2.2') {
             $hasilBaru = $this->periksaPengerjaan22($jenis, $blok, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
+        } elseif ($jenis === 'latihan' && in_array($subbab->kode_subbab, ['3.1', '3.3'], true)) {
+            $hasilBaru = $this->periksaLatihanBab3($subbab->kode_subbab, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         }
 
         return DB::transaction(function () use ($subbab, $kolom, $blok, $valid, $hasilBaru) {
@@ -1028,5 +1039,59 @@ class PembelajaranController extends Controller
         $s = str_replace(['↔', '⇔', '<=>'], '<->', $s);
         $s = str_replace(['←', '⇐', '<='], '<-', $s);
         return preg_replace('/R(\d)/', 'B$1', $s);
+    }
+
+    private function periksaLatihanBab3(string $kode, array $jawaban, bool $periksa): ?array
+    {
+        $kunci = $kode === '3.1'
+            ? [
+                'A' => 'eselon',
+                'B' => 'bukan',
+                'C' => 'bukan',
+                'D' => 'eselon',
+                'E' => 'bukan',
+            ]
+            : [
+                'lat-33-1' => '-21',
+                'lat-33-2' => '4',
+                'lat-33-3' => '4',
+                'lat-33-4' => '4',
+                'lat-33-5' => '15',
+                'lat-33-6' => '4',
+                'lat-33-7' => '11',
+                'lat-33-8' => '11',
+                'lat-33-9' => '4',
+                'lat-33-10' => '11',
+                'lat-33-11' => '8',
+                'lat-33-12' => '14',
+                'lat-33-13' => '15',
+                'lat-33-14' => '14',
+                'lat-33-15' => '1',
+                'lat-33-16' => '1/3',
+                'lat-33-17' => '11/3',
+                'lat-33-18' => '4/3',
+                'lat-33-19' => '5/3',
+            ];
+
+        foreach ($jawaban as $id => $nilai) {
+            if (!array_key_exists($id, $kunci)
+                || ($kode === '3.1' && !in_array($nilai, ['asal', 'eselon', 'bukan'], true))) {
+                throw ValidationException::withMessages(['jawaban' => 'Identitas atau isi jawaban latihan tidak valid.']);
+            }
+        }
+
+        if (!$periksa) return null;
+
+        foreach ($kunci as $id => $nilai) {
+            if ($kode === '3.1') {
+                if (($jawaban[$id] ?? null) !== $nilai) return null;
+            } else {
+                $a = $this->angkaPengerjaanObe($jawaban[$id] ?? null);
+                $b = $this->angkaPengerjaanObe($nilai);
+                if ($a === null || $b === null || abs($a - $b) >= 1e-6) return null;
+            }
+        }
+
+        return ['selesai' => true, 'jawaban' => $jawaban];
     }
 }

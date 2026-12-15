@@ -301,7 +301,7 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <span>\(x_3 =\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="-21" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-1" class="input-sel-obe input-lat-33" data-kunci="-21" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                         <span>\(+ \frac{25}{3}\)</span>
@@ -309,7 +309,7 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <span>\(x_3 =\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-2" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                     </div>
@@ -329,7 +329,7 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <span>\(x_2 +\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-3" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                         <span>\(= 5\)</span>
@@ -337,26 +337,26 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <span>\(x_2 = 5 -\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-4" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                         <span>\(x_2 =\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="15" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-5" class="input-sel-obe input-lat-33" data-kunci="15" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                         <span>\(-\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-6" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                         <span>\(x_2 =\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="11" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-7" class="input-sel-obe input-lat-33" data-kunci="11" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                     </div>
@@ -376,12 +376,12 @@
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <span>\(x_1 +\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="11" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-8" class="input-sel-obe input-lat-33" data-kunci="11" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                         <span>\(+ 2\Bigg(\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-9" class="input-sel-obe input-lat-33" data-kunci="4" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                         <span>\(\Bigg) - \frac{5}{3} = 5\)</span>
@@ -389,12 +389,12 @@
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <span>\(x_1 = 5 -\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="11" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-10" class="input-sel-obe input-lat-33" data-kunci="11" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                         <span>\(-\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="8" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-11" class="input-sel-obe input-lat-33" data-kunci="8" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                         <span>\(+ \frac{5}{3}\)</span>
@@ -402,26 +402,26 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <span>\(x_1 = 5 -\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="14" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-12" class="input-sel-obe input-lat-33" data-kunci="14" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                         <span>\(x_1 =\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="15" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-13" class="input-sel-obe input-lat-33" data-kunci="15" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                         <span>\(-\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="14" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-14" class="input-sel-obe input-lat-33" data-kunci="14" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                         <span>\(x_1 =\)</span>
                                         <span class="pecahan-inline-obe">
-                                            <span class="pembilang-obe"><input type="text" class="input-sel-obe input-lat-33" data-kunci="1" placeholder="..."></span>
+                                            <span class="pembilang-obe"><input type="text" id="lat-33-15" class="input-sel-obe input-lat-33" data-kunci="1" placeholder="..."></span>
                                             <span class="penyebut-obe">3</span>
                                         </span>
                                     </div>
@@ -433,13 +433,13 @@
                                 <div class="fw-bold mb-2">Jadi, solusi dari sistem persamaan linear tersebut adalah:</div>
                                 <div class="d-flex flex-wrap align-items-center gap-2 overflow-auto">
                                     <span>\(x_1 =\)</span>
-                                    <input type="text" class="input-sel-obe input-lat-33" data-kunci="1/3" style="width: 64px;" placeholder="...">
+                                    <input type="text" id="lat-33-16" class="input-sel-obe input-lat-33" data-kunci="1/3" style="width: 64px;" placeholder="...">
                                     <span>, \(x_2 =\)</span>
-                                    <input type="text" class="input-sel-obe input-lat-33" data-kunci="11/3" style="width: 64px;" placeholder="...">
+                                    <input type="text" id="lat-33-17" class="input-sel-obe input-lat-33" data-kunci="11/3" style="width: 64px;" placeholder="...">
                                     <span>, \(x_3 =\)</span>
-                                    <input type="text" class="input-sel-obe input-lat-33" data-kunci="4/3" style="width: 64px;" placeholder="...">
+                                    <input type="text" id="lat-33-18" class="input-sel-obe input-lat-33" data-kunci="4/3" style="width: 64px;" placeholder="...">
                                     <span>, \(x_4 =\)</span>
-                                    <input type="text" class="input-sel-obe input-lat-33" data-kunci="5/3" style="width: 64px;" placeholder="...">
+                                    <input type="text" id="lat-33-19" class="input-sel-obe input-lat-33" data-kunci="5/3" style="width: 64px;" placeholder="...">
                                 </div>
                             </div>
                         </div>
@@ -1333,6 +1333,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const keyLat33 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_33';
     const keyAkt32 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_32';
@@ -1436,14 +1437,24 @@
     let skorMcqAkt32 = {};
     let percobaanIsianAkt32 = {};
 
+    const sinkronLat33 = buatSinkronIsian({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'latihan'])) }},
+        key: keyLat33,
+        boxId: 'box-latihan-33',
+        pulihkanHasil: () => {
+            lat33Selesai = true;
+            kunciLatihan33();
+        },
+        selesai: () => lat33Selesai
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
         const tersimpanMinimize = sessionStorage.getItem(KUNCI_MINIMIZE_MATRIKS_AKT32) === '1';
         aturMinimizeMatriksAkt32(tersimpanMinimize);
         pantauHalamanAktivitas32();
 
-        pulihkanLatihan33();
         pulihkanAktivitas32();
-        perbaruiTombolLanjutSubbab33();
+        mulaiSinkronSubbab([sinkronLat33], 'btn-selesai-subbab33', perbaruiTombolLanjutSubbab33);
 
         const boxAkt32 = document.getElementById('box-aktivitas-32');
         if (boxAkt32) {
@@ -1641,13 +1652,16 @@
 
         if (semuaBenar) {
             lat33Selesai = true;
-            localStorage.setItem(keyLat33, 'true');
+            const jawaban = Object.fromEntries(Array.from(inputs).map(inp => [inp.id, inp.value]));
+            try { localStorage.setItem(keyLat33, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
+            sinkronLat33.catat(true);
             kunciLatihan33();
             perbaruiTombolLanjutSubbab33();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Masih ada isian yang belum tepat (ditandai merah). Tekan <strong>Ulang</strong> untuk memperbaiki.';
+            sinkronLat33.catat(true);
         }
     }
 
@@ -1662,6 +1676,7 @@
         });
         document.getElementById('btn-ulang-lat-33').classList.add('d-none');
         document.getElementById('fb-lat-33').innerHTML = '';
+        sinkronLat33.catat();
     }
 
     function kunciLatihan33() {
@@ -1680,12 +1695,6 @@
         fb.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Latihan Substitusi Balik selesai dan tersimpan!';
     }
 
-    function pulihkanLatihan33() {
-        if (localStorage.getItem(keyLat33) === 'true') {
-            lat33Selesai = true;
-            kunciLatihan33();
-        }
-    }
 
     /* =====================================================================
        AUTO-SAVE DRAFT AKTIVITAS 3.2
