@@ -281,7 +281,7 @@
                                                 <strong>√</strong> Akar
                                             </button>
                                             <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
-                                                    title="Sisipkan simbol pangkat (contoh: x^2 atau y^(1/2))"
+                                                    title="Sisipkan simbol pangkat (contoh: x^2)"
                                                     onmousedown="event.preventDefault()"
                                                     onclick="sisipkanSimbolAkt11('akt11-1b', '^')">
                                                 <strong>^</strong> Pangkat
@@ -323,16 +323,10 @@
                                                 <strong>√</strong> Akar
                                             </button>
                                             <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
-                                                    title="Sisipkan simbol pangkat (contoh: x^2 atau y^(1/2))"
+                                                    title="Sisipkan simbol pangkat (contoh: x^2)"
                                                     onmousedown="event.preventDefault()"
                                                     onclick="sisipkanSimbolAkt11('akt11-2b', '^')">
                                                 <strong>^</strong> Pangkat
-                                            </button>
-                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
-                                                    title="Sisipkan bentuk pangkat pecahan"
-                                                    onmousedown="event.preventDefault()"
-                                                    onclick="sisipkanSimbolAkt11('akt11-2b', '^()', 1)">
-                                                <strong>^( )</strong> Pangkat Pecahan
                                             </button>
                                             <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
                                                     title="Sisipkan garis miring pecahan (contoh: 1/2)"
@@ -342,7 +336,7 @@
                                             </button>
                                         </span>
                                         <p class="small text-muted mb-0 w-100 bilah-simbol-akt11">
-                                            Contoh penulisan: akar <code>√t</code>, pangkat <code>t^2</code>, pangkat pecahan <code>t^(1/2)</code>, dan pecahan <code>1/2</code>.
+                                            Contoh penulisan: akar <code>√t</code>, pangkat <code>t^2</code>, dan pecahan <code>1/2</code>.
                                         </p>
                                     </div>
                                 </div>
@@ -374,7 +368,7 @@
                                                 <strong>√</strong> Akar
                                             </button>
                                             <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
-                                                    title="Sisipkan simbol pangkat (contoh: x^2 atau y^(1/2))"
+                                                    title="Sisipkan simbol pangkat (contoh: x^2)"
                                                     onmousedown="event.preventDefault()"
                                                     onclick="sisipkanSimbolAkt11('akt11-3b', '^')">
                                                 <strong>^</strong> Pangkat
@@ -646,15 +640,14 @@
     /* =====================================================================
        BAGIAN 2: AKTIVITAS 1.1 (DENGAN NILAI & KUNCI JAWABAN)
        ===================================================================== */
-    function sisipkanSimbolAkt11(targetId, simbol, mundurKursor = 0) {
+    function sisipkanSimbolAkt11(targetId, simbol) {
         const el = document.getElementById(targetId);
         if (aktivitas11Selesai || !el || el.disabled) return;
         const start = el.selectionStart ?? el.value.length;
         const end = el.selectionEnd ?? el.value.length;
         el.value = el.value.substring(0, start) + simbol + el.value.substring(end);
         el.focus();
-        // Pada templat pangkat pecahan, letakkan kursor di dalam tanda kurung.
-        el.selectionStart = el.selectionEnd = start + simbol.length - mundurKursor;
+        el.selectionStart = el.selectionEnd = start + simbol.length;
     }
 
     function togglePoinBAkt11(selectEl, wadahId, inputId) {
