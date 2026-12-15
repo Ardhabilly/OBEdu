@@ -196,11 +196,11 @@
                             <h6 class="fw-bold mb-0 text-primary">Tujuan Pembelajaran</h6>
                         </div>
                         <ol class="mb-0 ps-3 text-dark d-flex flex-column gap-2">
-                            <li>Mahasiswa mampu membedakan persamaan linear dan non-linear berdasarkan karakteristik aljabarnya.</li>
-                            <li>Mahasiswa mampu mengidentifikasi komponen dan bentuk umum Sistem Persamaan Linear, meliputi koefisien, variabel, konstanta, serta SPL homogen dan non-homogen.</li>
-                            <li>Mahasiswa mampu menganalisis kemungkinan solusi SPL, yaitu solusi tunggal, banyak solusi, atau tidak memiliki solusi.</li>
-                            <li>Mahasiswa mampu menyelesaikan SPL sederhana dengan metode eliminasi dan substitusi sebagai pengantar penyelesaian sistem.</li>
-                            <li>Mahasiswa mampu merepresentasikan SPL ke dalam matriks koefisien, bentuk \(Ax = b\), dan matriks yang diperbesar (<em>augmented matrix</em>).</li>
+                            <li>Mahasiswa mampu membedakan persamaan linear dan nonlinear berdasarkan karakteristik aljabarnya dengan tepat.</li>
+                            <li>Mahasiswa mampu mengidentifikasi komponen dan bentuk umum sistem persamaan linear, meliputi koefisien, variabel, konstanta, serta SPL homogen dan nonhomogen dengan benar.</li>
+                            <li>Mahasiswa mampu menganalisis kemungkinan solusi SPL, yaitu solusi tunggal, banyak solusi, atau tidak memiliki solusi, dengan tepat.</li>
+                            <li>Mahasiswa mampu menyelesaikan SPL sederhana dengan metode eliminasi dan substitusi dengan benar.</li>
+                            <li>Mahasiswa mampu merepresentasikan SPL ke dalam matriks koefisien, bentuk \(Ax = b\), dan matriks yang diperbesar (<em>augmented matrix</em>) dengan tepat.</li>
                         </ol>
                     </div>
                 </div>
@@ -392,8 +392,8 @@
                             <h6 class="fw-bold mb-0 text-primary">Tujuan Pembelajaran</h6>
                         </div>
                         <ol class="mb-0 ps-3 text-dark d-flex flex-column gap-2">
-                            <li>Mahasiswa mampu mengidentifikasi tiga jenis OBE beserta notasinya.</li>
-                            <li>Mahasiswa mampu menerapkan OBE pada matriks yang diperbesar sesuai target perubahan elemen matriks.</li>
+                            <li>Mahasiswa mampu mengidentifikasi tiga jenis OBE beserta notasinya dengan benar.</li>
+                            <li>Mahasiswa mampu menerapkan OBE pada matriks yang diperbesar sesuai target perubahan elemen matriks dengan tepat.</li>
                         </ol>
                     </div>
 
@@ -436,8 +436,8 @@
                             <h6 class="fw-bold mb-0 text-primary">Tujuan Pembelajaran</h6>
                         </div>
                         <ol class="mb-0 ps-3 text-dark d-flex flex-column gap-2" style="text-align: justify;">
-                            <li>Mahasiswa mampu mengidentifikasi matriks dalam bentuk eselon baris berdasarkan kriteria angka \(1\) utama, letak baris nol, dan posisi elemen pembuka (<em>pivot</em>).</li>
-                            <li>Mahasiswa mampu menerapkan Metode Eliminasi Gauss untuk mengubah matriks yang diperbesar menjadi bentuk eselon baris, serta menentukan himpunan penyelesaian Sistem Persamaan Linear melalui substitusi balik.</li>
+                            <li>Mahasiswa mampu mengidentifikasi matriks dalam bentuk eselon baris berdasarkan kriteria angka \(1\) utama, letak baris nol, dan posisi elemen pembuka (<em>pivot</em>) dengan benar.</li>
+                            <li>Mahasiswa mampu menerapkan metode eliminasi Gauss untuk mengubah matriks yang diperbesar menjadi bentuk eselon baris, serta menentukan himpunan penyelesaian sistem persamaan linear melalui substitusi balik dengan benar.</li>
                         </ol>
                     </div>
 
@@ -455,10 +455,10 @@
                         </div>
                         <ol class="mb-0 ps-3" style="line-height: 1.8;">
                             <li class="mb-2">
-                                Mahasiswa mampu mengidentifikasi matriks dalam <strong>bentuk eselon baris tereduksi</strong> berdasarkan syarat-syaratnya.
+                                Mahasiswa mampu mengidentifikasi matriks dalam <strong>bentuk eselon baris tereduksi</strong> berdasarkan syarat-syaratnya dengan tepat.
                             </li>
                             <li>
-                                Mahasiswa mampu menerapkan <strong>Metode Eliminasi Gauss-Jordan</strong> untuk mengubah matriks yang diperbesar menjadi bentuk eselon baris tereduksi dan menentukan solusi Sistem Persamaan Linear secara langsung.
+                                Mahasiswa mampu menerapkan <strong>metode eliminasi Gauss-Jordan</strong> untuk mengubah matriks yang diperbesar menjadi bentuk eselon baris tereduksi dan menentukan solusi sistem persamaan linear secara langsung dengan benar.
                             </li>
                         </ol>
                     </div>
