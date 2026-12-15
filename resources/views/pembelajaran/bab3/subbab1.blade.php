@@ -136,7 +136,7 @@
 
                     <div class="p-4">
                         <p class="mb-2" style="text-align: justify;">
-                            Pilihlah representasi matriks berikut ke dalam kategori yang tepat. Tarik (<em>drag</em>) setiap matriks dan letakkan (<em>drop</em>) pada kotak kategori yang sesuai, atau klik kartu matriks lalu klik kotak kategori tujuan.
+                            Kelompokkan seluruh kartu matriks sebelum menekan Periksa. Tarik kartu ke kotak kategori yang sesuai, atau klik kartu lalu klik kotak tujuan.
                         </p>
 
                         <div class="row g-4 mt-1">

@@ -158,7 +158,7 @@
                     </div>
                     <div class="p-4">
                         <p style="text-align: justify;">
-                            Perhatikan matriks yang diperbesar berikut. Sasaran operasi ini adalah memperoleh angka \(1\) utama pada kolom pertama Baris ke-1, mengingat elemen pertamanya saat ini bernilai \(0\).
+                            Tukarkan dua baris untuk memperoleh angka \(1\) utama pada kolom pertama baris ke-1. Lengkapi seluruh isian sebelum menekan Periksa.
                         </p>
 
                         <div class="text-center my-3 overflow-auto">
@@ -274,7 +274,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-4" style="text-align: justify;">
-                            Perhatikan matriks yang diperbesar pada soal berikut ini. Ubahlah elemen pembuka pada Baris ke-2 menjadi angka \(1\) utama dengan melengkapi bagian yang kosong pada langkah penyelesaian di bawahnya.
+                            Ubahlah elemen pembuka baris ke-2 menjadi angka \(1\) utama. Lengkapi seluruh isian pada kedua soal sebelum menekan Periksa. Gunakan tanda / untuk pecahan, misalnya 2/3.
                         </p>
 
                         <div class="d-flex flex-column gap-4">
@@ -466,6 +466,7 @@
                         </span>
                     </div>
                     <div class="p-4">
+                        <p class="mb-3">Lengkapi seluruh isian pada kedua soal sebelum menekan Periksa. Gunakan tanda / untuk pecahan.</p>
                         <div class="d-flex flex-column gap-4">
                             {{-- Soal 1 --}}
                             <div class="p-3 p-md-4 rounded-4 border bg-light">
@@ -696,7 +697,7 @@
 
                     <div class="p-4">
                         <p class="mb-3" style="text-align: justify;">
-                            Perhatikan beberapa matriks yang diperbesar berikut ini. Tentukan rumusan OBE yang bersesuaian pada masing-masing matriks tersebut dengan melengkapi bagian isian yang kosong.
+                            Tentukan notasi OBE dan hasil perhitungan pada setiap soal. Lengkapi seluruh isian pada kelima soal sebelum menekan Periksa. Gunakan tombol simbol di samping kolom notasi jika diperlukan. Nilai minimal untuk menyelesaikan aktivitas adalah 70.
                         </p>
 
                         <div class="d-flex flex-column gap-4">

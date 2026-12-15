@@ -270,7 +270,7 @@
                                  =========================================================== --}}
                             <div class="kartu-fase-gauss" id="lat32-fase-1">
                                 <h6 class="fw-bold text-primary mb-1">Fase 1: Evaluasi Kolom ke-1</h6>
-                                <p class="small text-muted mb-3">Isi dan pilihlah jawaban yang tepat secara bertahap (maksimal 2 kali kesempatan per langkah).</p>
+                                <p class="small text-muted mb-3">Jawab setiap langkah secara berurutan. Lengkapi seluruh isian pada langkah yang sedang dikerjakan sebelum menekan Periksa. Tersedia dua kesempatan untuk setiap pertanyaan atau pemeriksaan isian. Jika isian masih salah pada kesempatan kedua, sistem menampilkan jawaban yang benar agar Anda dapat melanjutkan.</p>
 
                                 <div class="d-flex flex-column gap-3">
                                     {{-- LANGKAH 1: Fase 1 - Pertanyaan 1 --}}

@@ -114,7 +114,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-4">
-                            Perhatikan grafik untuk masing-masing sistem persamaan linear di bawah ini. Amatilah posisi garis pada grafik, kemudian selesaikan soal dengan melengkapi pernyataan yang tersedia.
+                            Amati posisi garis pada setiap grafik SPL. Pilih jawaban pada semua daftar pilihan dan centang pernyataan yang menurut Anda benar (dapat lebih dari satu) sebelum menekan Periksa.
                         </p>
 
                         <div class="d-flex flex-column gap-4">
@@ -243,7 +243,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-4">
-                            Analisislah tiga kondisi geometris dari Sistem Persamaan Linear Dua Variabel (SPLDV) di bawah ini. Tentukan karakteristik solusi yang paling tepat.
+                            Amati ketiga grafik SPLDV berikut. Pilih karakteristik solusi dan klasifikasi yang diminta, serta centang pernyataan yang menurut Anda benar (dapat lebih dari satu). Lengkapi semua bagian sebelum menekan Periksa.
                         </p>
 
                         <div class="d-flex flex-column gap-4">
