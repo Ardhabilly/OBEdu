@@ -149,6 +149,27 @@
                             <li>\(b_1, b_2, \ldots, b_m\) adalah <strong>Konstanta</strong>.</li>
                             <li>Pada setiap baris persamaan, koefisien \(a_{i1}, a_{i2}, \ldots, a_{in}\) tidak semuanya nol.</li>
                         </ul>
+
+                        {{-- Eksplorasi komponen SPL (tidak dinilai) --}}
+                        <div class="mt-4 p-3 rounded-3 border bg-light" id="eksplorasi-komponen-spl">
+                            <h6 class="fw-bold mb-2">Eksplorasi Komponen SPL</h6>
+                            <p class="small mb-3">Tekan salah satu tombol untuk menyorot komponen pada contoh SPL dua variabel berikut.</p>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-sorot-spl="koefisien" aria-pressed="false" onclick="sorotKomponenSpl('koefisien')">Koefisien</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-sorot-spl="variabel" aria-pressed="false" onclick="sorotKomponenSpl('variabel')">Variabel</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-sorot-spl="konstanta" aria-pressed="false" onclick="sorotKomponenSpl('konstanta')">Konstanta</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm active" data-sorot-spl="semua" aria-pressed="true" onclick="sorotKomponenSpl('semua')">Semua</button>
+                            </div>
+                            <div class="bg-white border rounded-3 p-3 text-center overflow-auto">
+                                <div class="text-nowrap mb-2">
+                                    <span class="rounded-1" data-komponen-spl="koefisien">\(2\)</span><span class="rounded-1" data-komponen-spl="variabel">\(x\)</span> \(+\) <span class="rounded-1" data-komponen-spl="koefisien">\(3\)</span><span class="rounded-1" data-komponen-spl="variabel">\(y\)</span> \(=\) <span class="rounded-1" data-komponen-spl="konstanta">\(7\)</span>
+                                </div>
+                                <div class="text-nowrap">
+                                    <span class="rounded-1" data-komponen-spl="koefisien">\(4\)</span><span class="rounded-1" data-komponen-spl="variabel">\(x\)</span> \(+\) <span class="rounded-1" data-komponen-spl="koefisien">\(5\)</span><span class="rounded-1" data-komponen-spl="variabel">\(y\)</span> \(=\) <span class="rounded-1" data-komponen-spl="konstanta">\(11\)</span>
+                                </div>
+                            </div>
+                            <p id="keterangan-komponen-spl" class="small text-muted mb-0 mt-2" aria-live="polite">Pilih komponen yang ingin Anda amati.</p>
+                        </div>
                     </div>
                 </div>
 
@@ -483,6 +504,29 @@
         pulihkanAktivitas12();
         perbaruiTombolLanjutSubbab2();
     });
+
+    // Sorot komponen pada contoh SPL tanpa mengubah nilai atau progres latihan.
+    function sorotKomponenSpl(komponen) {
+        const wadah = document.getElementById('eksplorasi-komponen-spl');
+        const keterangan = {
+            koefisien: 'Koefisien adalah bilangan pengali variabel, yaitu 2, 3, 4, dan 5.',
+            variabel: 'Variabel adalah besaran yang nilainya dicari, yaitu x dan y.',
+            konstanta: 'Konstanta adalah bilangan pada ruas kanan persamaan, yaitu 7 dan 11.',
+            semua: 'Pilih komponen yang ingin Anda amati.'
+        };
+
+        wadah.querySelectorAll('[data-komponen-spl]').forEach(elemen => {
+            elemen.classList.toggle('bg-warning-subtle', elemen.dataset.komponenSpl === komponen);
+        });
+
+        wadah.querySelectorAll('[data-sorot-spl]').forEach(tombol => {
+            const aktif = tombol.dataset.sorotSpl === komponen;
+            tombol.classList.toggle('active', aktif);
+            tombol.setAttribute('aria-pressed', String(aktif));
+        });
+
+        document.getElementById('keterangan-komponen-spl').textContent = keterangan[komponen];
+    }
 
     function perbaruiTombolLanjutSubbab2() {
         const btn = document.getElementById('btn-selesai-subbab2');
