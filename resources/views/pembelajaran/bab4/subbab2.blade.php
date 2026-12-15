@@ -1061,9 +1061,9 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const keyLat42 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_42';
-    const keyDraftLat42 = 'obe_draft_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_42';
     const KUNCI_MINIMIZE_MATRIKS_LAT42 = 'obe_matriks_acuan_minimized_s{{ $subbab->id }}_42';
     const totalLangkahLat42 = 9;
     const langkahMcqSajaLat42 = [1, 3, 5, 8];
@@ -1186,10 +1186,24 @@
     let percobaanMcqLat42 = {};
     let percobaanIsianLat42 = {};
 
+    const sinkronLat42 = buatSinkronBertahap({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'latihan'])) }},
+        key: keyLat42,
+        boxId: 'box-latihan-42',
+        prefix: 'lat42',
+        total: totalLangkahLat42,
+        aktif: () => langkahAktifLat42,
+        selesai: () => lat42Selesai,
+        periksaIsian: periksaLangkahLat42
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
         const tersimpanMinimize = sessionStorage.getItem(KUNCI_MINIMIZE_MATRIKS_LAT42) === '1';
         aturMinimizeMatriksLat42(tersimpanMinimize);
-        pulihkanLat42();
+        mulaiSinkronSubbab([sinkronLat42], 'btn-selesai-subbab42', () => {
+            perbaruiPanelMatriksLat42();
+            document.getElementById('btn-selesai-subbab42').disabled = !lat42Selesai;
+        });
 
         const wadah = document.getElementById('wadah-fase-lat42');
         if (wadah) {
@@ -1284,158 +1298,11 @@
     }
 
     function simpanDraftLat42() {
-        if (lat42Selesai) return;
-
-        const dataMcq = {};
-        const dataIsian = {};
-
-        for (let s = 1; s <= totalLangkahLat42; s++) {
-            const radios = document.querySelectorAll(`input[name="lat42_mcq_${s}"]`);
-            let terpilih = null;
-            let radioDisabled = false;
-            radios.forEach(r => {
-                if (r.checked) terpilih = r.value;
-                if (r.disabled) radioDisabled = true;
-            });
-
-            const fbEl = langkahMcqSajaLat42.includes(s)
-                ? document.getElementById(`lat42-fb-${s}`)
-                : document.getElementById(`lat42-mcq-fb-${s}`);
-
-            const boxIsian = document.getElementById(`lat42-isian-${s}`);
-
-            dataMcq[s] = {
-                terpilih: terpilih,
-                disabled: radioDisabled,
-                fbHtml: fbEl ? fbEl.innerHTML : '',
-                fbClass: fbEl ? fbEl.className : '',
-                isianTerbuka: boxIsian ? !boxIsian.classList.contains('d-none') : false
-            };
-
-            const inputs = document.querySelectorAll(`.inp-lat42-${s}`);
-            if (inputs.length > 0) {
-                const btnCek = document.getElementById(`btn-cek-lat42-${s}`);
-                const fbIsianEl = document.getElementById(`lat42-fb-${s}`);
-                dataIsian[s] = {
-                    btnTersembunyi: btnCek ? btnCek.classList.contains('d-none') : false,
-                    fbHtml: fbIsianEl ? fbIsianEl.innerHTML : '',
-                    fbClass: fbIsianEl ? fbIsianEl.className : '',
-                    fields: Array.from(inputs).map(inp => ({
-                        value: inp.value,
-                        benar: inp.dataset.benar || '',
-                        disabled: inp.disabled
-                    }))
-                };
-            }
-        }
-
-        const payload = {
-            langkahAktif: langkahAktifLat42,
-            percobaanMcq: percobaanMcqLat42,
-            percobaanIsian: percobaanIsianLat42,
-            mcq: dataMcq,
-            isian: dataIsian
-        };
-
-        try {
-            localStorage.setItem(keyDraftLat42, JSON.stringify(payload));
-        } catch (e) {
-            // Abaikan jika penyimpanan lokal penuh
-        }
+        sinkronLat42.catat(lat42Selesai);
     }
 
-    function pulihkanDraftLat42() {
-        const raw = localStorage.getItem(keyDraftLat42);
-        if (!raw) return false;
-
-        try {
-            const draft = JSON.parse(raw);
-            if (!draft || typeof draft !== 'object') return false;
-
-            langkahAktifLat42 = Math.min(Math.max(Number(draft.langkahAktif) || 1, 1), totalLangkahLat42);
-            percobaanMcqLat42 = draft.percobaanMcq || {};
-            percobaanIsianLat42 = draft.percobaanIsian || {};
-
-            document.getElementById('progres-lat-42').textContent = `Langkah ${langkahAktifLat42} / ${totalLangkahLat42}`;
-
-            if (langkahAktifLat42 >= 5) document.getElementById('lat42-fase-6')?.classList.remove('d-none');
-            if (langkahAktifLat42 >= 8) document.getElementById('lat42-fase-7')?.classList.remove('d-none');
-
-            for (let s = 1; s <= langkahAktifLat42; s++) {
-                document.getElementById(`lat42-step-${s}`)?.classList.remove('d-none');
-            }
-
-            for (let s = 1; s <= totalLangkahLat42; s++) {
-                const m = draft.mcq?.[s];
-                if (m) {
-                    const radios = document.querySelectorAll(`input[name="lat42_mcq_${s}"]`);
-                    radios.forEach(r => {
-                        if (m.terpilih && r.value === m.terpilih) r.checked = true;
-                        if (m.disabled) r.disabled = true;
-                    });
-
-                    const fbEl = langkahMcqSajaLat42.includes(s)
-                        ? document.getElementById(`lat42-fb-${s}`)
-                        : document.getElementById(`lat42-mcq-fb-${s}`);
-                    if (fbEl && m.fbHtml) {
-                        fbEl.className = m.fbClass || fbEl.className;
-                        fbEl.innerHTML = m.fbHtml;
-                    }
-
-                    if (m.isianTerbuka) {
-                        document.getElementById(`lat42-isian-${s}`)?.classList.remove('d-none');
-                    }
-                }
-
-                const dIsian = draft.isian?.[s];
-                if (dIsian) {
-                    if (dIsian.btnTersembunyi) {
-                        document.getElementById(`btn-cek-lat42-${s}`)?.classList.add('d-none');
-                    }
-                    const fbIsianEl = document.getElementById(`lat42-fb-${s}`);
-                    if (fbIsianEl && dIsian.fbHtml) {
-                        fbIsianEl.className = dIsian.fbClass || fbIsianEl.className;
-                        fbIsianEl.innerHTML = dIsian.fbHtml;
-                    }
-
-                    const inputs = document.querySelectorAll(`.inp-lat42-${s}`);
-                    (dIsian.fields || []).forEach((f, idx) => {
-                        const inp = inputs[idx];
-                        if (!inp) return;
-                        let nilaiPulih = f.value ?? '';
-                        if (f.disabled && inp.dataset.tipe === 'notasi') {
-                            nilaiPulih = nilaiPulih.replace(/\s*<-\s*/g, ' <- ');
-                        }
-                        inp.value = nilaiPulih;
-                        inp.disabled = Boolean(f.disabled);
-                        if (f.benar === 'true') {
-                            inp.dataset.benar = 'true';
-                            inp.classList.add('border-success', 'bg-success-subtle');
-                        } else if (f.benar === 'false') {
-                            inp.dataset.benar = 'false';
-                            inp.classList.add('border-danger', 'bg-danger-subtle');
-                        }
-                    });
-                }
-            }
-
-            const statusAkhir = document.getElementById('status-akhir-lat42');
-            if (statusAkhir) {
-                statusAkhir.className = 'small fw-semibold text-primary';
-                statusAkhir.innerHTML = `<i class="bi bi-cloud-check-fill me-1"></i>Progres sebelumnya dipulihkan otomatis (Langkah ${langkahAktifLat42} / ${totalLangkahLat42}).`;
-            }
-
-            const wadah = document.getElementById('wadah-fase-lat42');
-            if (wadah && window.MathJax && MathJax.typesetPromise) {
-                MathJax.typesetPromise([wadah]);
-            }
-
-            perbaruiPanelMatriksLat42();
-            return true;
-        } catch (e) {
-            localStorage.removeItem(keyDraftLat42);
-            return false;
-        }
+    function ulangSemuaLat42() {
+        sinkronLat42.ulang();
     }
 
     function sisipkanSimbolObe(targetId, teks) {
@@ -1506,7 +1373,7 @@
             if (window.MathJax && MathJax.typesetPromise) {
                 MathJax.typesetPromise([stepEl]);
             }
-            stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (!sinkronLat42.sedangPulih()) stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         simpanDraftLat42();
@@ -1514,6 +1381,7 @@
 
     function jawabMcqLangsungLat42(step, pilihan, kunci, teksBenar) {
         percobaanMcqLat42[step] = (percobaanMcqLat42[step] || 0) + 1;
+        sinkronLat42.catatMcq(step, percobaanMcqLat42[step], pilihan);
         const radios = document.querySelectorAll(`input[name="lat42_mcq_${step}"]`);
         const fb = document.getElementById(`lat42-fb-${step}`);
 
@@ -1539,6 +1407,7 @@
 
     function bukaIsianSetelahMcqLat42(step, pilihan, kunci, teksBenar) {
         percobaanMcqLat42[step] = (percobaanMcqLat42[step] || 0) + 1;
+        sinkronLat42.catatMcq(step, percobaanMcqLat42[step], pilihan);
         const radios = document.querySelectorAll(`input[name="lat42_mcq_${step}"]`);
         const fb = document.getElementById(`lat42-mcq-fb-${step}`);
 
@@ -1583,6 +1452,7 @@
 
         percobaanIsianLat42[step] = (percobaanIsianLat42[step] || 0) + 1;
         const usaha = percobaanIsianLat42[step];
+        sinkronLat42.catatIsian(step, usaha);
         const fb = document.getElementById(`lat42-fb-${step}`);
         const btnCek = document.getElementById(`btn-cek-lat42-${step}`);
         let semuaBenar = true;
@@ -1637,9 +1507,8 @@
 
     function selesaikanSemuaLat42() {
         lat42Selesai = true;
-        localStorage.setItem(keyLat42, 'true');
-        localStorage.removeItem(keyDraftLat42);
         kunciSelesaiLat42();
+        sinkronLat42.catat(true);
     }
 
     function kunciSelesaiLat42() {
@@ -1660,44 +1529,5 @@
         }
     }
 
-    function ulangSemuaLat42() {
-        localStorage.removeItem(keyLat42);
-        localStorage.removeItem(keyDraftLat42);
-        location.reload();
-    }
-
-    function pulihkanLat42() {
-        if (localStorage.getItem(keyLat42) === 'true') {
-            lat42Selesai = true;
-            ['lat42-fase-6', 'lat42-fase-7'].forEach(id => {
-                document.getElementById(id)?.classList.remove('d-none');
-            });
-            for (let s = 1; s <= totalLangkahLat42; s++) {
-                document.getElementById(`lat42-step-${s}`)?.classList.remove('d-none');
-                document.getElementById(`lat42-isian-${s}`)?.classList.remove('d-none');
-                document.getElementById(`btn-cek-lat42-${s}`)?.classList.add('d-none');
-                const kunciRadio = kunciMcqLat42[s];
-                document.querySelectorAll(`input[name="lat42_mcq_${s}"]`).forEach(r => {
-                    if (kunciRadio && r.value === kunciRadio) r.checked = true;
-                    r.disabled = true;
-                });
-                document.querySelectorAll(`.inp-lat42-${s}`).forEach(inp => {
-                    let kunciUtama = inp.dataset.kunci.split('|')[0];
-                    if (inp.dataset.tipe === 'notasi') {
-                        kunciUtama = kunciUtama.replace(/\s*<-\s*/g, ' <- ');
-                    }
-                    inp.value = kunciUtama;
-                    inp.disabled = true;
-                    inp.classList.add('border-success', 'bg-success-subtle');
-                });
-            }
-            kunciSelesaiLat42();
-            return;
-        }
-
-        if (!pulihkanDraftLat42()) {
-            perbaruiPanelMatriksLat42();
-        }
-    }
 </script>
 @endpush

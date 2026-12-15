@@ -226,8 +226,8 @@ class PembelajaranController extends Controller
             }
         }
 
-        // Bab 3 dan Subbab 4.1: latihan wajib selesai; aktivitas 3.2 harus mencapai batas kelulusan.
-        if (in_array($subbab->kode_subbab, ['3.1', '3.2', '3.3', '4.1'], true)) {
+        // Bab 3 dan Subbab 4.1–4.2: latihan wajib selesai; aktivitas 3.2 harus mencapai batas kelulusan.
+        if (in_array($subbab->kode_subbab, ['3.1', '3.2', '3.3', '4.1', '4.2'], true)) {
             $progres = $mahasiswa->progresBelajar()->where('subbab_id', $subbab->id)->firstOrFail();
             $latihanSelesai = $progres->data_latihan['hasil']['selesai'] ?? false;
             $aktivitasSelesai = $subbab->kode_subbab !== '3.3'
@@ -289,7 +289,7 @@ class PembelajaranController extends Controller
     {
         $kolom = $this->kolomPengerjaan($subbab, $jenis);
         $blok = $this->blokPengerjaan($request, $subbab, $jenis);
-        $bertahap = ($subbab->kode_subbab === '3.2' && $jenis === 'latihan')
+        $bertahap = (in_array($subbab->kode_subbab, ['3.2', '4.2'], true) && $jenis === 'latihan')
             || ($subbab->kode_subbab === '3.3' && $jenis === 'aktivitas');
         $valid = $request->validate([
             'versi' => ['required', 'integer', 'min:0'],
@@ -309,7 +309,7 @@ class PembelajaranController extends Controller
         abort_if($reset && (!$bertahap || $valid['jawaban'] !== []), 422);
         $hasilBaru = null;
         if ($bertahap && !$reset) {
-            $hasilBaru = $this->periksaPengerjaanBertahap3($jenis, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
+            $hasilBaru = $this->periksaPengerjaanBertahap3($jenis, $valid['jawaban'], (bool) ($valid['periksa'] ?? false), $subbab->kode_subbab);
         } elseif ($subbab->kode_subbab === '1.1') {
             $hasilBaru = $this->periksaPengerjaan11($jenis, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         } elseif (in_array($subbab->kode_subbab, ['1.2', '1.3', '1.4'], true)) {
@@ -1153,9 +1153,194 @@ class PembelajaranController extends Controller
     }
 
     // Kunci per tahap mengikuti urutan isian Blade, termasuk isian hasil perulangan matriks.
-    private function periksaPengerjaanBertahap3(string $jenis, array $jawaban, bool $periksa): ?array
+    private function periksaPengerjaanBertahap3(string $jenis, array $jawaban, bool $periksa, string $kode): ?array
     {
-        if ($jenis === 'latihan') {
+        if ($kode === '4.2') {
+            $mcq = [1 => 'a', 2 => 'b', 3 => 'a', 4 => 'b', 5 => 'a', 6 => 'b', 7 => 'b', 8 => 'a', 9 => 'b'];
+            $kunci = [
+                2 => [
+                    ['angka', '-5'],
+                    ['angka', '5'],
+                    ['notasi', 'B3 <- 5B4 + B3|B3<-5B4+B3|B3<-B3+5B4'],
+                    ['angka', '5'],
+                    ['angka', '5'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '5'],
+                    ['angka', '25/3'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '4/3'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '4/3'],
+                ],
+                4 => [
+                    ['angka', '-1'],
+                    ['angka', '1'],
+                    ['notasi', 'B1 <- 1B4 + B1|B1 <- B4 + B1|B1<-1B4+B1|B1<-B4+B1|B1<-B1+B4|B1<-B1+1B4'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '5/3'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '2'],
+                    ['angka', '0'],
+                    ['angka', '20/3'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '2'],
+                    ['angka', '0'],
+                    ['angka', '20/3'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '4/3'],
+                ],
+                6 => [
+                    ['angka', '1'],
+                    ['angka', '-1'],
+                    ['notasi', 'B2 <- -1B3 + B2|B2 <- -B3 + B2|B2<--1B3+B2|B2<--B3+B2|B2<-B2-B3|B2<-B2-1B3'],
+                    ['angka', '-1'],
+                    ['angka', '-1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '4/3'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '-1'],
+                    ['angka', '0'],
+                    ['angka', '-4/3'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '11/3'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '2'],
+                    ['angka', '0'],
+                    ['angka', '20/3'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '11/3'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '4/3'],
+                ],
+                7 => [
+                    ['angka', '2'],
+                    ['angka', '-2'],
+                    ['notasi', 'B1 <- -2B3 + B1|B1<--2B3+B1|B1<-B1-2B3|B1<-B1+(-2)B3'],
+                    ['angka', '-2'],
+                    ['angka', '-2'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '4/3'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '2'],
+                    ['angka', '0'],
+                    ['angka', '20/3'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '-2'],
+                    ['angka', '0'],
+                    ['angka', '-8/3'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '2'],
+                    ['angka', '0'],
+                    ['angka', '20/3'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '4'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '4'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '11/3'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '4/3'],
+                ],
+                9 => [
+                    ['angka', '1'],
+                    ['angka', '-1'],
+                    ['notasi', 'B1 <- -1B2 + B1|B1 <- -B2 + B1|B1<--1B2+B1|B1<--B2+B1|B1<-B1-B2|B1<-B1-1B2'],
+                    ['angka', '-1'],
+                    ['angka', '-1'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '11/3'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '4'],
+                    ['angka', '0'],
+                    ['angka', '-1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '-11/3'],
+                    ['angka', '1'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '4'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1/3'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1/3'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '11/3'],
+                    ['angka', '0'],
+                    ['angka', '0'],
+                    ['angka', '1'],
+                    ['angka', '0'],
+                    ['angka', '4/3'],
+                ],
+            ];
+            $jumlahTahap = 9;
+        } elseif ($jenis === 'latihan') {
             $mcq = [1 => 'a', 2 => 'b', 3 => 'b', 4 => 'b', 5 => 'b', 6 => 'b', 7 => 'a', 8 => 'b', 9 => 'b', 10 => 'b'];
             $kunci = [
             2 => [
