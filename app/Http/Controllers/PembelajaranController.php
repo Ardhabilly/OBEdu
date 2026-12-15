@@ -205,13 +205,15 @@ class PembelajaranController extends Controller
 
         $mahasiswa = auth()->user();
 
-        // Hasil latihan dan aktivitas Bab 1 harus terverifikasi di server.
-        if (in_array($subbab->kode_subbab, ['1.1', '1.2', '1.3', '1.4'], true)) {
+        // Hasil latihan dan aktivitas yang terintegrasi harus terverifikasi di server.
+        if (in_array($subbab->kode_subbab, ['1.1', '1.2', '1.3', '1.4', '2.2'], true)) {
             $progres = $mahasiswa->progresBelajar()->where('subbab_id', $subbab->id)->firstOrFail();
             $latihanSelesai = $progres->data_latihan['hasil']['selesai'] ?? false;
-            if ($subbab->kode_subbab === '1.4') {
+            if (in_array($subbab->kode_subbab, ['1.4', '2.2'], true)) {
                 $latihanSelesai = true;
-                foreach (['langkah', 'latA', 'latB', 'latC'] as $blok) {
+                $daftarBlok = $subbab->kode_subbab === '1.4'
+                    ? ['langkah', 'latA', 'latB', 'latC'] : ['22-1', '22-2', '22-3'];
+                foreach ($daftarBlok as $blok) {
                     $latihanSelesai = $latihanSelesai && ($progres->data_latihan['blok'][$blok]['hasil']['selesai'] ?? false);
                 }
             }
@@ -292,6 +294,8 @@ class PembelajaranController extends Controller
             $hasilBaru = $this->periksaPengerjaan11($jenis, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         } elseif (in_array($subbab->kode_subbab, ['1.2', '1.3', '1.4'], true)) {
             $hasilBaru = $this->periksaPengerjaanBab1($subbab->kode_subbab, $jenis, $blok, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
+        } elseif ($subbab->kode_subbab === '2.2') {
+            $hasilBaru = $this->periksaPengerjaan22($jenis, $blok, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
         }
 
         return DB::transaction(function () use ($subbab, $kolom, $blok, $valid, $hasilBaru) {
@@ -422,6 +426,11 @@ class PembelajaranController extends Controller
         $blok = $request->query('blok');
         if ($subbab->kode_subbab === '1.4' && $jenis === 'latihan') {
             abort_unless(in_array($blok, ['langkah', 'latA', 'latB', 'latC'], true), 404);
+            return $blok;
+        }
+
+        if ($subbab->kode_subbab === '2.2' && $jenis === 'latihan') {
+            abort_unless(in_array($blok, ['22-1', '22-2', '22-3'], true), 404);
             return $blok;
         }
 
@@ -730,5 +739,294 @@ class PembelajaranController extends Controller
 
         $nilai = (int) round(($poin / $total) * 100);
         return $nilai >= 70 ? ['selesai' => true, 'nilai' => $nilai, 'jawaban' => $jawaban] : null;
+    }
+
+    // Pemeriksaan ulang server untuk Subbab 2.2. Kunci mengikuti isian pada Blade.
+    private function periksaPengerjaan22(string $jenis, ?string $blok, array $jawaban, bool $periksa): ?array
+    {
+        $notasi = [];
+        if ($jenis === 'latihan') {
+            $angka = match ($blok) {
+                '22-1' => [
+                    'lat-22-1-1' => '1',
+                    'lat-22-1-2' => '2',
+                    'lat-22-1-3' => '1',
+                    'lat-22-1-4' => '1',
+                    'lat-22-1-5' => '1',
+                    'lat-22-1-6' => '9',
+                ],
+                '22-2' => [
+                    'lat-22-2-1' => '0',
+                    'lat-22-2-2' => '1',
+                    'lat-22-2-3' => '4',
+                    'lat-22-2-4' => '0',
+                    'lat-22-2-5' => '1',
+                    'lat-22-2-6' => '4',
+                    'lat-22-2-7' => '0',
+                    'lat-22-2-8' => '2/3',
+                    'lat-22-2-9' => '4',
+                    'lat-22-2-10' => '0',
+                    'lat-22-2-11' => '1',
+                    'lat-22-2-12' => '6',
+                    'lat-22-2-13' => '0',
+                    'lat-22-2-14' => '1',
+                    'lat-22-2-15' => '6',
+                ],
+                '22-3' => [
+                    'lat-22-3-1' => '2',
+                    'lat-22-3-2' => '1',
+                    'lat-22-3-3' => '-1',
+                    'lat-22-3-4' => '3',
+                    'lat-22-3-5' => '-2',
+                    'lat-22-3-6' => '-2',
+                    'lat-22-3-7' => '-2',
+                    'lat-22-3-8' => '-12',
+                    'lat-22-3-9' => '2',
+                    'lat-22-3-10' => '1',
+                    'lat-22-3-11' => '-1',
+                    'lat-22-3-12' => '3',
+                    'lat-22-3-13' => '0',
+                    'lat-22-3-14' => '-1',
+                    'lat-22-3-15' => '-3',
+                    'lat-22-3-16' => '-9',
+                    'lat-22-3-17' => '0',
+                    'lat-22-3-18' => '-1',
+                    'lat-22-3-19' => '-3',
+                    'lat-22-3-20' => '-9',
+                    'lat-22-3-21' => '1/2',
+                    'lat-22-3-22' => '3',
+                    'lat-22-3-23' => '1',
+                    'lat-22-3-24' => '4',
+                    'lat-22-3-25' => '-1/2',
+                    'lat-22-3-26' => '-1',
+                    'lat-22-3-27' => '1/2',
+                    'lat-22-3-28' => '-2',
+                    'lat-22-3-29' => '1/2',
+                    'lat-22-3-30' => '3',
+                    'lat-22-3-31' => '1',
+                    'lat-22-3-32' => '4',
+                    'lat-22-3-33' => '0',
+                    'lat-22-3-34' => '2',
+                    'lat-22-3-35' => '3/2',
+                    'lat-22-3-36' => '2',
+                    'lat-22-3-37' => '0',
+                    'lat-22-3-38' => '2',
+                    'lat-22-3-39' => '3/2',
+                    'lat-22-3-40' => '2',
+                ],
+                default => [],
+            };
+        } else {
+            $angka = [
+                'akt21-s1-b1' => '1',
+                'akt21-s1-b2' => '3',
+                'akt21-s1-m-0-0' => '1',
+                'akt21-s1-m-0-1' => '4',
+                'akt21-s1-m-0-2' => '2',
+                'akt21-s1-m-0-3' => '7',
+                'akt21-s1-m-1-0' => '3',
+                'akt21-s1-m-1-1' => '-1',
+                'akt21-s1-m-1-2' => '5',
+                'akt21-s1-m-1-3' => '2',
+                'akt21-s1-m-2-0' => '0',
+                'akt21-s1-m-2-1' => '2',
+                'akt21-s1-m-2-2' => '-1',
+                'akt21-s1-m-2-3' => '4',
+                'akt21-s2-bi' => '2',
+                'akt21-s2-k' => '-1/3',
+                'akt21-s2-l1k' => '-1/3',
+                'akt21-s2-l1-0' => '0',
+                'akt21-s2-l1-1' => '-3',
+                'akt21-s2-l1-2' => '6',
+                'akt21-s2-l1-3' => '-9',
+                'akt21-s2-l2-0' => '0',
+                'akt21-s2-l2-1' => '1',
+                'akt21-s2-l2-2' => '-2',
+                'akt21-s2-l2-3' => '3',
+                'akt21-s2-m-0-0' => '1',
+                'akt21-s2-m-0-1' => '3',
+                'akt21-s2-m-0-2' => '-4',
+                'akt21-s2-m-0-3' => '7',
+                'akt21-s2-m-1-0' => '0',
+                'akt21-s2-m-1-1' => '1',
+                'akt21-s2-m-1-2' => '-2',
+                'akt21-s2-m-1-3' => '3',
+                'akt21-s2-m-2-0' => '2',
+                'akt21-s2-m-2-1' => '1',
+                'akt21-s2-m-2-2' => '5',
+                'akt21-s2-m-2-3' => '4',
+                'akt21-s3-bi' => '2',
+                'akt21-s3-k' => '-4/3',
+                'akt21-s3-l1k' => '-4/3',
+                'akt21-s3-l1-0' => '0',
+                'akt21-s3-l1-1' => '-3/4',
+                'akt21-s3-l1-2' => '3',
+                'akt21-s3-l1-3' => '-6',
+                'akt21-s3-l2-0' => '0',
+                'akt21-s3-l2-1' => '1',
+                'akt21-s3-l2-2' => '-4',
+                'akt21-s3-l2-3' => '8',
+                'akt21-s3-m-0-0' => '1',
+                'akt21-s3-m-0-1' => '2',
+                'akt21-s3-m-0-2' => '-1',
+                'akt21-s3-m-0-3' => '5',
+                'akt21-s3-m-1-0' => '0',
+                'akt21-s3-m-1-1' => '1',
+                'akt21-s3-m-1-2' => '-4',
+                'akt21-s3-m-1-3' => '8',
+                'akt21-s3-m-2-0' => '-2',
+                'akt21-s3-m-2-1' => '1',
+                'akt21-s3-m-2-2' => '4',
+                'akt21-s3-m-2-3' => '8',
+                'akt21-s4-bi' => '2',
+                'akt21-s4-bj' => '1',
+                'akt21-s4-k' => '-3',
+                'akt21-s4-l1k' => '-3',
+                'akt21-s4-l1a-0' => '1',
+                'akt21-s4-l1a-1' => '4',
+                'akt21-s4-l1a-2' => '2',
+                'akt21-s4-l1a-3' => '7',
+                'akt21-s4-l1b-0' => '3',
+                'akt21-s4-l1b-1' => '-2',
+                'akt21-s4-l1b-2' => '1',
+                'akt21-s4-l1b-3' => '5',
+                'akt21-s4-l2a-0' => '-3',
+                'akt21-s4-l2a-1' => '-12',
+                'akt21-s4-l2a-2' => '-6',
+                'akt21-s4-l2a-3' => '-21',
+                'akt21-s4-l2b-0' => '3',
+                'akt21-s4-l2b-1' => '-2',
+                'akt21-s4-l2b-2' => '1',
+                'akt21-s4-l2b-3' => '5',
+                'akt21-s4-l3-0' => '0',
+                'akt21-s4-l3-1' => '-14',
+                'akt21-s4-l3-2' => '-5',
+                'akt21-s4-l3-3' => '-16',
+                'akt21-s4-m-0-0' => '1',
+                'akt21-s4-m-0-1' => '4',
+                'akt21-s4-m-0-2' => '2',
+                'akt21-s4-m-0-3' => '7',
+                'akt21-s4-m-1-0' => '0',
+                'akt21-s4-m-1-1' => '-14',
+                'akt21-s4-m-1-2' => '-5',
+                'akt21-s4-m-1-3' => '-16',
+                'akt21-s4-m-2-0' => '0',
+                'akt21-s4-m-2-1' => '1',
+                'akt21-s4-m-2-2' => '3',
+                'akt21-s4-m-2-3' => '-1',
+                'akt21-s5-bi' => '3',
+                'akt21-s5-bj' => '1',
+                'akt21-s5-k' => '2/3',
+                'akt21-s5-l1k' => '2/3',
+                'akt21-s5-l1a-0' => '1',
+                'akt21-s5-l1a-1' => '6',
+                'akt21-s5-l1a-2' => '2',
+                'akt21-s5-l1a-3' => '-3',
+                'akt21-s5-l1b-0' => '-2/3',
+                'akt21-s5-l1b-1' => '3',
+                'akt21-s5-l1b-2' => '4',
+                'akt21-s5-l1b-3' => '2',
+                'akt21-s5-l2a-0' => '2/3',
+                'akt21-s5-l2a-1' => '4',
+                'akt21-s5-l2a-2' => '4/3',
+                'akt21-s5-l2a-3' => '-2',
+                'akt21-s5-l2b-0' => '-2/3',
+                'akt21-s5-l2b-1' => '3',
+                'akt21-s5-l2b-2' => '4',
+                'akt21-s5-l2b-3' => '2',
+                'akt21-s5-l3-0' => '0',
+                'akt21-s5-l3-1' => '7',
+                'akt21-s5-l3-2' => '16/3',
+                'akt21-s5-l3-3' => '0',
+                'akt21-s5-m-0-0' => '1',
+                'akt21-s5-m-0-1' => '6',
+                'akt21-s5-m-0-2' => '2',
+                'akt21-s5-m-0-3' => '-3',
+                'akt21-s5-m-1-0' => '0',
+                'akt21-s5-m-1-1' => '5',
+                'akt21-s5-m-1-2' => '1',
+                'akt21-s5-m-1-3' => '4',
+                'akt21-s5-m-2-0' => '0',
+                'akt21-s5-m-2-1' => '7',
+                'akt21-s5-m-2-2' => '16/3',
+                'akt21-s5-m-2-3' => '0',
+            ];
+            $notasi = [
+                'akt21-s1-notasi' => 'B1<->B3|B3<->B1',
+                'akt21-s2-notasi' => 'B2<--1/3B2|B2<-(-1/3)B2',
+                'akt21-s3-notasi' => 'B2<--4/3B2|B2<-(-4/3)B2',
+                'akt21-s4-notasi' => 'B2<--3B1+B2|B2<-B2-3B1|B2<-B2+(-3)B1',
+                'akt21-s5-notasi' => 'B3<-2/3B1+B3|B3<-B3+2/3B1',
+            ];
+        }
+
+        $kunci = $angka + $notasi;
+        foreach ($jawaban as $id => $nilai) {
+            if (!array_key_exists($id, $kunci)) {
+                throw ValidationException::withMessages(['jawaban' => 'Identitas isian OBE tidak valid.']);
+            }
+        }
+
+        if (!$periksa) return null;
+
+        foreach ($kunci as $id => $nilai) {
+            if (preg_replace('/[\s\x{FEFF}]+/u', '', (string) ($jawaban[$id] ?? '')) === '') {
+                return null;
+            }
+        }
+
+        $benar = 0;
+        foreach ($angka as $id => $nilai) {
+            $a = $this->angkaPengerjaanObe($jawaban[$id]);
+            $b = $this->angkaPengerjaanObe($nilai);
+            if ($a !== null && $b !== null && abs($a - $b) < 1e-6) $benar++;
+        }
+        foreach ($notasi as $id => $nilai) {
+            $user = $this->notasiPengerjaanObe($jawaban[$id]);
+            $alternatif = array_map(fn ($v) => $this->notasiPengerjaanObe($v), explode('|', $nilai));
+            if ($user !== '' && in_array($user, $alternatif, true)) $benar++;
+        }
+
+        if ($jenis === 'latihan') {
+            return $benar === count($kunci) ? ['selesai' => true, 'jawaban' => $jawaban] : null;
+        }
+
+        $nilai = (int) round(($benar / count($kunci)) * 100);
+        return $nilai >= 70 ? ['selesai' => true, 'nilai' => $nilai, 'jawaban' => $jawaban] : null;
+    }
+
+    // Konversi angka terbatas, tanpa menjalankan ekspresi dari pengguna.
+    private function angkaPengerjaanObe(?string $nilai): ?float
+    {
+        $s = str_replace(',', '.', preg_replace('/[\s\x{FEFF}]+/u', '', (string) $nilai));
+        if ($s === '') return null;
+
+        if (preg_match('/\A(-?\d+)\/(-?\d+)\z/', $s, $bagian)) {
+            $pembilang = (float) $bagian[1];
+            $penyebut = (float) $bagian[2];
+            if (!is_finite($pembilang) || !is_finite($penyebut) || $penyebut == 0.0) return null;
+            $hasil = $pembilang / $penyebut;
+        } elseif (preg_match('/\A0[xX][0-9a-fA-F]+\z/', $s)) {
+            $hasil = (float) hexdec(substr($s, 2));
+        } elseif (preg_match('/\A0[bB][01]+\z/', $s)) {
+            $hasil = (float) bindec(substr($s, 2));
+        } elseif (preg_match('/\A0[oO][0-7]+\z/', $s)) {
+            $hasil = (float) octdec(substr($s, 2));
+        } elseif (is_numeric($s)) {
+            $hasil = (float) $s;
+        } else {
+            return null;
+        }
+
+        return is_finite($hasil) ? $hasil : null;
+    }
+
+    private function notasiPengerjaanObe(?string $nilai): string
+    {
+        $s = mb_strtoupper((string) $nilai);
+        $s = preg_replace('/[\s\x{FEFF}_]+/u', '', $s);
+        $s = str_replace(['↔', '⇔', '<=>'], '<->', $s);
+        $s = str_replace(['←', '⇐', '<='], '<-', $s);
+        return preg_replace('/R(\d)/', 'B$1', $s);
     }
 }

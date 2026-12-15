@@ -169,9 +169,9 @@
 
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                             <span>Baris ke-</span>
-                            <input type="text" class="input-sel-obe input-lat-22-1" data-kunci="1" style="width: 48px;" placeholder="...">
+                            <input type="text" id="lat-22-1-1" class="input-sel-obe input-lat-22-1" data-kunci="1" style="width: 48px;" placeholder="...">
                             <span>ditukar dengan Baris ke-</span>
-                            <input type="text" class="input-sel-obe input-lat-22-1" data-kunci="2" style="width: 48px;" placeholder="...">
+                            <input type="text" id="lat-22-1-2" class="input-sel-obe input-lat-22-1" data-kunci="2" style="width: 48px;" placeholder="...">
                         </div>
 
                         <div class="fst-italic fw-semibold text-primary mb-3">
@@ -183,9 +183,9 @@
                             <div class="kurung-matriks-isian">
                                 {{-- Baris 1 hasil --}}
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="text" class="input-sel-obe input-lat-22-1" data-kunci="1" placeholder="...">
+                                    <input type="text" id="lat-22-1-3" class="input-sel-obe input-lat-22-1" data-kunci="1" placeholder="...">
                                     <span class="sel-tetap-obe">1</span>
-                                    <input type="text" class="input-sel-obe input-lat-22-1" data-kunci="1" placeholder="...">
+                                    <input type="text" id="lat-22-1-4" class="input-sel-obe input-lat-22-1" data-kunci="1" placeholder="...">
                                     <div class="pemisah-aug-obe">
                                         <span class="sel-tetap-obe">6</span>
                                     </div>
@@ -193,10 +193,10 @@
                                 {{-- Baris 2 hasil --}}
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="sel-tetap-obe">0</span>
-                                    <input type="text" class="input-sel-obe input-lat-22-1" data-kunci="1" placeholder="...">
+                                    <input type="text" id="lat-22-1-5" class="input-sel-obe input-lat-22-1" data-kunci="1" placeholder="...">
                                     <span class="sel-tetap-obe">3</span>
                                     <div class="pemisah-aug-obe">
-                                        <input type="text" class="input-sel-obe input-lat-22-1" data-kunci="9" placeholder="...">
+                                        <input type="text" id="lat-22-1-6" class="input-sel-obe input-lat-22-1" data-kunci="9" placeholder="...">
                                     </div>
                                 </div>
                                 {{-- Baris 3 hasil --}}
@@ -308,10 +308,10 @@
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <span>\(B_2 \leftarrow\)</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="1" placeholder="...">
+                                            <input type="text" id="lat-22-2-1" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
+                                            <input type="text" id="lat-22-2-2" class="input-sel-obe input-lat-22-2" data-kunci="1" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="4" placeholder="...">
+                                                <input type="text" id="lat-22-2-3" class="input-sel-obe input-lat-22-2" data-kunci="4" placeholder="...">
                                             </span>
                                         </span>
                                     </div>
@@ -326,10 +326,10 @@
                                             <div class="pemisah-aug-obe"><span class="sel-tetap-obe">3</span></div>
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="1" placeholder="...">
+                                            <input type="text" id="lat-22-2-4" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
+                                            <input type="text" id="lat-22-2-5" class="input-sel-obe input-lat-22-2" data-kunci="1" placeholder="...">
                                             <div class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="4" placeholder="...">
+                                                <input type="text" id="lat-22-2-6" class="input-sel-obe input-lat-22-2" data-kunci="4" placeholder="...">
                                             </div>
                                         </div>
                                     </div>
@@ -357,20 +357,20 @@
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <span>\(B_2 \leftarrow \frac{3}{2}\)</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="2/3" placeholder="...">
+                                            <input type="text" id="lat-22-2-7" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
+                                            <input type="text" id="lat-22-2-8" class="input-sel-obe input-lat-22-2" data-kunci="2/3" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="4" placeholder="...">
+                                                <input type="text" id="lat-22-2-9" class="input-sel-obe input-lat-22-2" data-kunci="4" placeholder="...">
                                             </span>
                                         </span>
                                     </div>
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <span>\(B_2 \leftarrow\)</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="1" placeholder="...">
+                                            <input type="text" id="lat-22-2-10" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
+                                            <input type="text" id="lat-22-2-11" class="input-sel-obe input-lat-22-2" data-kunci="1" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="6" placeholder="...">
+                                                <input type="text" id="lat-22-2-12" class="input-sel-obe input-lat-22-2" data-kunci="6" placeholder="...">
                                             </span>
                                         </span>
                                     </div>
@@ -385,10 +385,10 @@
                                             <div class="pemisah-aug-obe"><span class="sel-tetap-obe">5</span></div>
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="1" placeholder="...">
+                                            <input type="text" id="lat-22-2-13" class="input-sel-obe input-lat-22-2" data-kunci="0" placeholder="...">
+                                            <input type="text" id="lat-22-2-14" class="input-sel-obe input-lat-22-2" data-kunci="1" placeholder="...">
                                             <div class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-2" data-kunci="6" placeholder="...">
+                                                <input type="text" id="lat-22-2-15" class="input-sel-obe input-lat-22-2" data-kunci="6" placeholder="...">
                                             </div>
                                         </div>
                                     </div>
@@ -499,42 +499,42 @@
                                         </span>
                                         <span class="fw-bold">+</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="1" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
+                                            <input type="text" id="lat-22-3-1" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
+                                            <input type="text" id="lat-22-3-2" class="input-sel-obe input-lat-22-3" data-kunci="1" placeholder="...">
+                                            <input type="text" id="lat-22-3-3" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="3" placeholder="...">
+                                                <input type="text" id="lat-22-3-4" class="input-sel-obe input-lat-22-3" data-kunci="3" placeholder="...">
                                             </span>
                                         </span>
                                     </div>
                                     <div class="d-flex flex-nowrap align-items-center gap-2">
                                         <span>\(B_3 \leftarrow\)</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-2" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-2" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-2" placeholder="...">
+                                            <input type="text" id="lat-22-3-5" class="input-sel-obe input-lat-22-3" data-kunci="-2" placeholder="...">
+                                            <input type="text" id="lat-22-3-6" class="input-sel-obe input-lat-22-3" data-kunci="-2" placeholder="...">
+                                            <input type="text" id="lat-22-3-7" class="input-sel-obe input-lat-22-3" data-kunci="-2" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-12" placeholder="...">
+                                                <input type="text" id="lat-22-3-8" class="input-sel-obe input-lat-22-3" data-kunci="-12" placeholder="...">
                                             </span>
                                         </span>
                                         <span class="fw-bold">+</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="1" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
+                                            <input type="text" id="lat-22-3-9" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
+                                            <input type="text" id="lat-22-3-10" class="input-sel-obe input-lat-22-3" data-kunci="1" placeholder="...">
+                                            <input type="text" id="lat-22-3-11" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="3" placeholder="...">
+                                                <input type="text" id="lat-22-3-12" class="input-sel-obe input-lat-22-3" data-kunci="3" placeholder="...">
                                             </span>
                                         </span>
                                     </div>
                                     <div class="d-flex flex-nowrap align-items-center gap-2">
                                         <span>\(B_3 \leftarrow\)</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="0" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-3" placeholder="...">
+                                            <input type="text" id="lat-22-3-13" class="input-sel-obe input-lat-22-3" data-kunci="0" placeholder="...">
+                                            <input type="text" id="lat-22-3-14" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
+                                            <input type="text" id="lat-22-3-15" class="input-sel-obe input-lat-22-3" data-kunci="-3" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-9" placeholder="...">
+                                                <input type="text" id="lat-22-3-16" class="input-sel-obe input-lat-22-3" data-kunci="-9" placeholder="...">
                                             </span>
                                         </span>
                                     </div>
@@ -556,11 +556,11 @@
                                             <div class="pemisah-aug-obe"><span class="sel-tetap-obe">9</span></div>
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="0" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-3" placeholder="...">
+                                            <input type="text" id="lat-22-3-17" class="input-sel-obe input-lat-22-3" data-kunci="0" placeholder="...">
+                                            <input type="text" id="lat-22-3-18" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
+                                            <input type="text" id="lat-22-3-19" class="input-sel-obe input-lat-22-3" data-kunci="-3" placeholder="...">
                                             <div class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-9" placeholder="...">
+                                                <input type="text" id="lat-22-3-20" class="input-sel-obe input-lat-22-3" data-kunci="-9" placeholder="...">
                                             </div>
                                         </div>
                                     </div>
@@ -598,42 +598,42 @@
                                         </span>
                                         <span class="fw-bold">+</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="1/2" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="3" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="1" placeholder="...">
+                                            <input type="text" id="lat-22-3-21" class="input-sel-obe input-lat-22-3" data-kunci="1/2" placeholder="...">
+                                            <input type="text" id="lat-22-3-22" class="input-sel-obe input-lat-22-3" data-kunci="3" placeholder="...">
+                                            <input type="text" id="lat-22-3-23" class="input-sel-obe input-lat-22-3" data-kunci="1" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="4" placeholder="...">
+                                                <input type="text" id="lat-22-3-24" class="input-sel-obe input-lat-22-3" data-kunci="4" placeholder="...">
                                             </span>
                                         </span>
                                     </div>
                                     <div class="d-flex flex-nowrap align-items-center gap-2">
                                         <span>\(B_2 \leftarrow\)</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-1/2" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="1/2" placeholder="...">
+                                            <input type="text" id="lat-22-3-25" class="input-sel-obe input-lat-22-3" data-kunci="-1/2" placeholder="...">
+                                            <input type="text" id="lat-22-3-26" class="input-sel-obe input-lat-22-3" data-kunci="-1" placeholder="...">
+                                            <input type="text" id="lat-22-3-27" class="input-sel-obe input-lat-22-3" data-kunci="1/2" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="-2" placeholder="...">
+                                                <input type="text" id="lat-22-3-28" class="input-sel-obe input-lat-22-3" data-kunci="-2" placeholder="...">
                                             </span>
                                         </span>
                                         <span class="fw-bold">+</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="1/2" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="3" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="1" placeholder="...">
+                                            <input type="text" id="lat-22-3-29" class="input-sel-obe input-lat-22-3" data-kunci="1/2" placeholder="...">
+                                            <input type="text" id="lat-22-3-30" class="input-sel-obe input-lat-22-3" data-kunci="3" placeholder="...">
+                                            <input type="text" id="lat-22-3-31" class="input-sel-obe input-lat-22-3" data-kunci="1" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="4" placeholder="...">
+                                                <input type="text" id="lat-22-3-32" class="input-sel-obe input-lat-22-3" data-kunci="4" placeholder="...">
                                             </span>
                                         </span>
                                     </div>
                                     <div class="d-flex flex-nowrap align-items-center gap-2">
                                         <span>\(B_2 \leftarrow\)</span>
                                         <span class="kurung-baris-tunggal">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="0" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="3/2" placeholder="...">
+                                            <input type="text" id="lat-22-3-33" class="input-sel-obe input-lat-22-3" data-kunci="0" placeholder="...">
+                                            <input type="text" id="lat-22-3-34" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
+                                            <input type="text" id="lat-22-3-35" class="input-sel-obe input-lat-22-3" data-kunci="3/2" placeholder="...">
                                             <span class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
+                                                <input type="text" id="lat-22-3-36" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
                                             </span>
                                         </span>
                                     </div>
@@ -649,11 +649,11 @@
                                             <div class="pemisah-aug-obe"><span class="sel-tetap-obe">4</span></div>
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="0" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
-                                            <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="3/2" placeholder="...">
+                                            <input type="text" id="lat-22-3-37" class="input-sel-obe input-lat-22-3" data-kunci="0" placeholder="...">
+                                            <input type="text" id="lat-22-3-38" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
+                                            <input type="text" id="lat-22-3-39" class="input-sel-obe input-lat-22-3" data-kunci="3/2" placeholder="...">
                                             <div class="pemisah-aug-obe">
-                                                <input type="text" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
+                                                <input type="text" id="lat-22-3-40" class="input-sel-obe input-lat-22-3" data-kunci="2" placeholder="...">
                                             </div>
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
@@ -1154,6 +1154,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const keyLat22 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_22';
     const keyAkt21 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_21';
@@ -1161,10 +1162,44 @@
     let statusLatihan = { '22-1': false, '22-2': false, '22-3': false };
     let aktivitas21Selesai = false;
 
+    const sinkronLatihan22 = {};
+    for (const kode of Object.keys(statusLatihan)) {
+        const urlLatihan = new URL({{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'latihan'])) }});
+        urlLatihan.searchParams.set('blok', kode);
+        sinkronLatihan22[kode] = buatSinkronIsian({
+            url: urlLatihan.toString(),
+            key: keyLat22 + '_' + kode,
+            boxId: 'box-latihan-' + kode,
+            pulihkanHasil: () => {
+                statusLatihan[kode] = true;
+                kunciLatihanBagian(kode);
+            },
+            selesai: () => statusLatihan[kode]
+        });
+    }
+
+    const sinkronAktivitas21 = buatSinkronIsian({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'aktivitas'])) }},
+        key: keyAkt21,
+        boxId: 'box-aktivitas-21',
+        pulihkanHasil: hasil => {
+            if (window.OBEduMath?.siap()) {
+                document.querySelectorAll('.input-akt21').forEach(inp => {
+                    const valid = inp.dataset.tipe === 'notasi'
+                        ? cocokNotasiObe(inp.value, inp.dataset.kunci)
+                        : cocokAngkaObe(inp.value, inp.dataset.kunci);
+                    inp.classList.remove('border-success', 'border-danger', 'bg-success-subtle', 'bg-danger-subtle');
+                    inp.classList.add(...(valid ? ['border-success', 'bg-success-subtle'] : ['border-danger', 'bg-danger-subtle']));
+                });
+            }
+            aktivitas21Selesai = true;
+            kunciTampilanAktivitas21(hasil.nilai);
+        },
+        selesai: () => aktivitas21Selesai
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
-        pulihkanLatihan22();
-        pulihkanAktivitas21();
-        perbaruiTombolLanjutSubbab22();
+        mulaiSinkronSubbab([...Object.values(sinkronLatihan22), sinkronAktivitas21], 'btn-selesai-subbab22', perbaruiTombolLanjutSubbab22);
     });
 
     function perbaruiTombolLanjutSubbab22() {
@@ -1242,13 +1277,16 @@
 
         if (semuaBenar) {
             statusLatihan[kode] = true;
-            simpanLatihan22();
+            const jawaban = Object.fromEntries(Array.from(inputs).map(inp => [inp.id, inp.value]));
+            try { localStorage.setItem(keyLat22 + '_' + kode, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
+            sinkronLatihan22[kode].catat(true);
             kunciLatihanBagian(kode);
             perbaruiTombolLanjutSubbab22();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Masih ada isian yang belum tepat (ditandai merah). Tekan <strong>Ulang</strong> untuk memperbaiki.';
+            sinkronLatihan22[kode].catat(true);
         }
     }
 
@@ -1263,6 +1301,7 @@
         });
         document.getElementById('btn-ulang-lat-' + kode).classList.add('d-none');
         document.getElementById('fb-lat-' + kode).innerHTML = '';
+        sinkronLatihan22[kode].catat();
     }
 
     function kunciLatihanBagian(kode) {
@@ -1281,25 +1320,7 @@
         fb.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Latihan selesai dan jawaban tersimpan!';
     }
 
-    function simpanLatihan22() {
-        localStorage.setItem(keyLat22, JSON.stringify(statusLatihan));
-    }
 
-    function pulihkanLatihan22() {
-        const raw = localStorage.getItem(keyLat22);
-        if (!raw) return;
-        try {
-            const parsed = JSON.parse(raw);
-            ['22-1', '22-2', '22-3'].forEach(kode => {
-                if (parsed[kode]) {
-                    statusLatihan[kode] = true;
-                    kunciLatihanBagian(kode);
-                }
-            });
-        } catch (e) {
-            localStorage.removeItem(keyLat22);
-        }
-    }
 
     /* =====================================================================
        AKTIVITAS 2.1 (NO. 1 - 5)
@@ -1314,6 +1335,7 @@
         el.value = el.value.substring(0, start) + teks + el.value.substring(end);
         el.focus();
         el.selectionStart = el.selectionEnd = start + teks.length;
+        sinkronAktivitas21.catat();
     }
 
     function cekAktivitas21() {
@@ -1351,11 +1373,13 @@
             const jawaban = {};
             inputs.forEach(inp => { jawaban[inp.id] = inp.value; });
 
-            localStorage.setItem(keyAkt21, JSON.stringify({
-                selesai: true,
-                nilai: nilai,
-                jawaban: jawaban
-            }));
+            try {
+                localStorage.setItem(keyAkt21, JSON.stringify({
+                    selesai: true,
+                    nilai: nilai,
+                    jawaban: jawaban
+                }));
+            } catch (e) {}
 
             kunciTampilanAktivitas21(nilai);
             perbaruiTombolLanjutSubbab22();
@@ -1364,6 +1388,7 @@
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = `<i class="bi bi-x-circle-fill me-1"></i>Nilai Anda: <strong>${nilai} / 100</strong> (di bawah 70). Tekan <strong>Ulang</strong> untuk memperbaiki kotak yang berwarna merah.`;
         }
+        sinkronAktivitas21.catat(true);
     }
 
     function ulangAktivitas21() {
@@ -1377,6 +1402,7 @@
         });
         document.getElementById('btn-ulang-akt21').classList.add('d-none');
         document.getElementById('feedback-aktivitas-21').innerHTML = '';
+        sinkronAktivitas21.catat();
     }
 
     function kunciTampilanAktivitas21(nilai) {
@@ -1408,36 +1434,5 @@
         fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Aktivitas 2.1 selesai dan tersimpan dengan nilai <strong>${nilai} / 100</strong>! Kunci jawaban telah ditampilkan di atas.`;
     }
 
-    function pulihkanAktivitas21() {
-        const raw = localStorage.getItem(keyAkt21);
-        if (!raw) return;
-        // Jangan hapus progres tersimpan jika Math.js gagal dimuat.
-        if (!pastikanMathObeSiap('feedback-aktivitas-21')) return;
-
-        try {
-            const data = JSON.parse(raw);
-            if (data.selesai && data.jawaban) {
-                Object.entries(data.jawaban).forEach(([id, val]) => {
-                    const el = document.getElementById(id);
-                    if (el) {
-                        el.value = val;
-                        const valid = el.dataset.tipe === 'notasi'
-                            ? cocokNotasiObe(val, el.dataset.kunci)
-                            : cocokAngkaObe(val, el.dataset.kunci);
-                        if (valid) {
-                            el.classList.add('border-success', 'bg-success-subtle');
-                        } else {
-                            el.classList.add('border-danger', 'bg-danger-subtle');
-                        }
-                    }
-                });
-
-                aktivitas21Selesai = true;
-                kunciTampilanAktivitas21(data.nilai ?? 100);
-            }
-        } catch (e) {
-            localStorage.removeItem(keyAkt21);
-        }
-    }
 </script>
 @endpush
