@@ -204,6 +204,19 @@ class PembelajaranController extends Controller
         }
 
         $mahasiswa = auth()->user();
+
+        // Subbab percontohan: hasil latihan dan aktivitas harus terverifikasi di server.
+        if ($subbab->kode_subbab === '1.1') {
+            $progres = $mahasiswa->progresBelajar()->where('subbab_id', $subbab->id)->firstOrFail();
+            if ($progres->status !== 'selesai'
+                && (!($progres->data_latihan['hasil']['selesai'] ?? false)
+                    || !($progres->data_aktivitas['hasil']['selesai'] ?? false)
+                    || ($progres->data_aktivitas['hasil']['nilai'] ?? 0) < 70)) {
+                return redirect()->route('pembelajaran.subbab', $subbab->id)
+                    ->with('peringatan', 'Selesaikan latihan dan aktivitas serta pastikan hasilnya tersimpan sebelum melanjutkan.');
+            }
+        }
+
         $subbabBerikutnya = $this->progresService->selesaikanSubbab($mahasiswa, $subbab);
 
         if (!$subbabBerikutnya) {
@@ -244,6 +257,7 @@ class PembelajaranController extends Controller
         return response()->json([
             'versi' => $data['versi'] ?? 0,
             'jawaban' => $data['draf']['jawaban'] ?? [],
+            'hasil' => $data['hasil'] ?? null,
         ])->header('Cache-Control', 'no-store');
     }
 
@@ -252,6 +266,7 @@ class PembelajaranController extends Controller
         $kolom = $this->kolomPengerjaan($subbab, $jenis);
         $valid = $request->validate([
             'versi' => ['required', 'integer', 'min:0'],
+            'periksa' => ['sometimes', 'boolean'],
             'jawaban' => ['present', 'array', 'max:500'],
             'jawaban.*' => ['nullable', 'string', 'max:500'],
         ]);
@@ -262,7 +277,12 @@ class PembelajaranController extends Controller
             }
         }
 
-        return DB::transaction(function () use ($subbab, $kolom, $valid) {
+        $hasilBaru = null;
+        if ($subbab->kode_subbab === '1.1') {
+            $hasilBaru = $this->periksaPengerjaan11($jenis, $valid['jawaban'], (bool) ($valid['periksa'] ?? false));
+        }
+
+        return DB::transaction(function () use ($subbab, $kolom, $valid, $hasilBaru) {
             $progres = ProgresBelajar::where('pengguna_id', auth()->id())
                 ->where('subbab_id', $subbab->id)
                 ->lockForUpdate()
@@ -276,16 +296,105 @@ class PembelajaranController extends Controller
                     'pesan' => 'Draf telah diperbarui. Ambil data terbaru sebelum menyimpan kembali.',
                     'versi' => $versi,
                     'jawaban' => $data['draf']['jawaban'] ?? [],
+                    'hasil' => $data['hasil'] ?? null,
                 ], 409);
             }
 
-            // Simpan jawaban saja, bukan nilai atau status kelulusan dari peramban.
+            // Hasil yang sudah diverifikasi tidak ditimpa oleh draf baru.
+            if (isset($data['hasil'])) {
+                return response()->json(['versi' => $versi, 'hasil' => $data['hasil']]);
+            }
+
             $data['draf'] = ['jawaban' => $valid['jawaban']];
+            if ($hasilBaru !== null) {
+                $data['hasil'] = $hasilBaru;
+            }
             $data['versi'] = $versi + 1;
             $progres->{$kolom} = $data;
             $progres->save();
 
-            return response()->json(['versi' => $data['versi']]);
+            return response()->json(['versi' => $data['versi'], 'hasil' => $data['hasil'] ?? null]);
         });
+    }
+
+    // Validasi jawaban Subbab 1.1 mengikuti ketentuan penilaian pada halaman materi.
+    private function periksaPengerjaan11(string $jenis, array $jawaban, bool $periksa): ?array
+    {
+        if ($jenis === 'latihan') {
+            $kunci = [
+                'drag-eq-1' => 'zona-linear',
+                'drag-eq-2' => 'zona-nonlinear',
+                'drag-eq-3' => 'zona-linear',
+                'drag-eq-4' => 'zona-nonlinear',
+                'drag-eq-5' => 'zona-nonlinear',
+                'drag-eq-6' => 'zona-linear',
+            ];
+
+            foreach ($jawaban as $id => $zona) {
+                if (!array_key_exists($id, $kunci) || !in_array($zona, ['bank-kartu-persamaan', 'zona-linear', 'zona-nonlinear'], true)) {
+                    throw ValidationException::withMessages(['jawaban' => 'Penempatan kartu tidak valid.']);
+                }
+            }
+
+            if (!$periksa) {
+                return null;
+            }
+
+            foreach ($kunci as $id => $zona) {
+                if (($jawaban[$id] ?? null) !== $zona) {
+                    return null;
+                }
+            }
+
+            return ['selesai' => true, 'jawaban' => $jawaban];
+        }
+
+        $ids = ['akt11-1a', 'akt11-1b', 'akt11-2a', 'akt11-2b', 'akt11-3a', 'akt11-3b'];
+        $pilihan = ['akt11-1a', 'akt11-2a', 'akt11-3a'];
+
+        foreach ($jawaban as $id => $nilai) {
+            if (!in_array($id, $ids, true)
+                || (in_array($id, $pilihan, true) && !in_array($nilai, [null, '', 'Persamaan Linear', 'Persamaan Non-linear'], true))) {
+                throw ValidationException::withMessages(['jawaban' => 'Isian aktivitas tidak valid.']);
+            }
+        }
+
+        if (!$periksa) {
+            return null;
+        }
+
+        $wajib = ['akt11-1a', 'akt11-1b', 'akt11-2a', 'akt11-3a'];
+        foreach (['2', '3'] as $nomor) {
+            if (($jawaban['akt11-' . $nomor . 'a'] ?? '') === 'Persamaan Non-linear') {
+                $wajib[] = 'akt11-' . $nomor . 'b';
+            }
+        }
+
+        $trimJawaban = fn ($nilai) => preg_replace('/\A[\s\x{FEFF}]+|[\s\x{FEFF}]+\z/u', '', (string) $nilai);
+
+        foreach ($wajib as $id) {
+            if ($trimJawaban($jawaban[$id] ?? '') === '') {
+                return null;
+            }
+        }
+
+        $normalisasi = fn ($nilai) => mb_strtolower(preg_replace('/[\s\x{FEFF}]+/u', '', (string) $nilai));
+        $jumlahBenar = 0;
+        $jumlahBenar += (int) (($jawaban['akt11-1a'] ?? '') === 'Persamaan Linear');
+        $jumlahBenar += (int) in_array(mb_strtolower($trimJawaban($jawaban['akt11-1b'] ?? '')), ['1', 'satu'], true);
+
+        if (($jawaban['akt11-2a'] ?? '') === 'Persamaan Non-linear') {
+            $jumlahBenar++;
+            $jumlahBenar += (int) in_array($normalisasi($jawaban['akt11-2b'] ?? ''), ['3√y', '3\sqrt{y}', '3akary', '√y', '\sqrt{y}', 'akary', '3y^(1/2)', 'y^(1/2)'], true);
+        }
+
+        if (($jawaban['akt11-3a'] ?? '') === 'Persamaan Non-linear') {
+            $jumlahBenar++;
+            $jumlahBenar += (int) in_array($normalisasi($jawaban['akt11-3b'] ?? ''), ['xy', 'yx'], true);
+        }
+
+        $nilai = (int) round(($jumlahBenar / 6) * 100);
+
+        return $nilai >= 70 ? ['selesai' => true, 'nilai' => $nilai, 'jawaban' => $jawaban] : null;
     }
 }

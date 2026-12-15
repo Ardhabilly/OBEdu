@@ -181,6 +181,7 @@
                             <span class="text-muted small d-block mt-1">(Tips: Anda juga dapat mengklik kartu persamaan lalu mengklik kotak tujuan.)</span>
                         </p>
 
+                        <p id="status-sinkron-latihan-11" class="small text-muted mb-2" aria-live="polite"></p>
                         <div class="row g-3">
                             {{-- Kolom 1: Daftar Persamaan --}}
                             <div class="col-lg-4">
@@ -257,6 +258,7 @@
                             Tentukan jenis setiap persamaan, lalu lengkapi semua isian yang ditampilkan sebelum menekan Periksa. Jika memilih persamaan non-linear pada soal 2 atau 3, isi juga bagian b. Gunakan tombol simbol di samping kolom jawaban jika diperlukan.
                         </p>
 
+                        <p id="status-sinkron-aktivitas-11" class="small text-muted mb-2" aria-live="polite"></p>
                         <div class="d-flex flex-column gap-4">
                             {{-- Soal 1 --}}
                             <div class="p-3 rounded-4 border bg-light">
@@ -427,6 +429,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
 <script>
     const keyLatihan11 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_11';
     const keyAktivitas11 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_11';
@@ -435,10 +438,107 @@
     let aktivitas11Selesai = false;
     let kartuDipilihId = null;
 
-    document.addEventListener('DOMContentLoaded', function () {
-        pulihkanLatihan11();
-        pulihkanAktivitas11();
-        perbaruiTombolLanjutSubbab1();
+    const idsAkt11 = ['akt11-1a', 'akt11-1b', 'akt11-2a', 'akt11-2b', 'akt11-3a', 'akt11-3b'];
+
+    function bacaLatihan11() {
+        return Object.fromEntries(Array.from(document.querySelectorAll('#box-latihan-11 .kartu-drag-persamaan'))
+            .map(kartu => [kartu.id, kartu.parentElement.id]));
+    }
+
+    function bacaAktivitas11() {
+        return Object.fromEntries(idsAkt11.map(id => [id, document.getElementById(id).value]));
+    }
+
+    function terapkanLatihan11(jawaban, hasil) {
+        const zona = ['bank-kartu-persamaan', 'zona-linear', 'zona-nonlinear'];
+        for (const [id, tujuan] of Object.entries(jawaban || {})) {
+            const kartu = document.getElementById(id);
+            if (kartu?.classList.contains('kartu-drag-persamaan') && zona.includes(tujuan)) {
+                document.getElementById(tujuan).appendChild(kartu);
+            }
+        }
+        if (hasil?.selesai) {
+            latihan11Selesai = true;
+            kunciTampilanLatihan11();
+        }
+    }
+
+    function terapkanAktivitas11(jawaban, hasil) {
+        idsAkt11.forEach(id => {
+            document.getElementById(id).value = jawaban?.[id] ?? '';
+        });
+        togglePoinBAkt11(document.getElementById('akt11-2a'), 'wadah-akt11-2b', 'akt11-2b');
+        togglePoinBAkt11(document.getElementById('akt11-3a'), 'wadah-akt11-3b', 'akt11-3b');
+        if (hasil?.selesai) {
+            pulihkanAktivitas11(hasil);
+        }
+    }
+
+    const sinkronLatihan11 = buatSinkronPengerjaan({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'latihan'])) }},
+        key: keyLatihan11 + '_sinkron',
+        baca: bacaLatihan11,
+        pulihkan: terapkanLatihan11,
+        pulihkanLokal: (jawaban = null) => {
+            try {
+                if (jawaban) {
+                    const lama = JSON.parse(localStorage.getItem(keyLatihan11));
+                    const posisi = Object.fromEntries(Object.entries(lama?.penempatan || {})
+                        .flatMap(([zona, ids]) => ids.map(id => [id, zona])));
+                    if (!lama?.selesai || !Object.entries(jawaban).every(([id, zona]) => posisi[id] === zona)) return false;
+                }
+                pulihkanLatihan11();
+                return latihan11Selesai;
+            } catch (e) { return false; }
+        },
+        statusId: 'status-sinkron-latihan-11'
+    });
+    const sinkronAktivitas11 = buatSinkronPengerjaan({
+        url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', [$subbab->id, 'aktivitas'])) }},
+        key: keyAktivitas11 + '_sinkron',
+        baca: bacaAktivitas11,
+        pulihkan: terapkanAktivitas11,
+        pulihkanLokal: (jawaban = null) => {
+            try {
+                if (jawaban) {
+                    const lama = JSON.parse(localStorage.getItem(keyAktivitas11));
+                    if (!lama?.selesai || !idsAkt11.every(id => (lama.jawaban?.[id] ?? '') === (jawaban[id] ?? ''))) return false;
+                }
+                pulihkanAktivitas11();
+                return aktivitas11Selesai;
+            } catch (e) { return false; }
+        },
+        statusId: 'status-sinkron-aktivitas-11'
+    });
+
+    document.addEventListener('DOMContentLoaded', async function () {
+        const latihan = document.getElementById('box-latihan-11');
+        const aktivitas = document.getElementById('box-aktivitas-11');
+        latihan.inert = aktivitas.inert = true;
+        try {
+            await Promise.all([sinkronLatihan11.mulai(), sinkronAktivitas11.mulai()]);
+        } finally {
+            latihan.inert = aktivitas.inert = false;
+            perbaruiTombolLanjutSubbab1();
+        }
+        aktivitas.addEventListener('input', () => sinkronAktivitas11.catat());
+        aktivitas.addEventListener('change', () => sinkronAktivitas11.catat());
+
+        // Beri kesempatan menyimpan perubahan terakhir sebelum meninggalkan subbab.
+        const form = document.getElementById('btn-selesai-subbab1').form;
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const tombol = document.getElementById('btn-selesai-subbab1');
+            tombol.disabled = true;
+            const berhasil = await Promise.all([sinkronLatihan11.kirim(), sinkronAktivitas11.kirim()]);
+            if (!berhasil.every(Boolean) || !sinkronLatihan11.terverifikasi() || !sinkronAktivitas11.terverifikasi()) {
+                document.getElementById('status-sinkron-aktivitas-11').textContent =
+                    'Hasil belum terverifikasi di server. Periksa koneksi atau muat ulang sebelum melanjutkan.';
+                perbaruiTombolLanjutSubbab1();
+                return;
+            }
+            form.submit();
+        });
     });
 
     function perbaruiTombolLanjutSubbab1() {
@@ -489,6 +589,7 @@
             ev.currentTarget.appendChild(kartu);
             kartu.classList.remove('sedang-dipilih', 'border-danger', 'bg-danger-subtle');
             kartuDipilihId = null;
+            sinkronLatihan11.catat();
         }
     }
 
@@ -501,6 +602,7 @@
             ev.currentTarget.appendChild(kartu);
             kartu.classList.remove('sedang-dipilih', 'border-danger', 'bg-danger-subtle');
             kartuDipilihId = null;
+            sinkronLatihan11.catat();
         }
     }
 
@@ -522,6 +624,7 @@
             zonaEl.appendChild(kartu);
             kartu.classList.remove('sedang-dipilih', 'border-danger', 'bg-danger-subtle');
             kartuDipilihId = null;
+            sinkronLatihan11.catat();
         }
     }
 
@@ -565,7 +668,7 @@
             document.querySelectorAll('.zona-drop-persamaan').forEach(zona => {
                 penempatan[zona.id] = Array.from(zona.querySelectorAll('.kartu-drag-persamaan')).map(k => k.id);
             });
-            localStorage.setItem(keyLatihan11, JSON.stringify({ selesai: true, penempatan: penempatan }));
+            try { localStorage.setItem(keyLatihan11, JSON.stringify({ selesai: true, penempatan: penempatan })); } catch (e) {}
 
             kunciTampilanLatihan11();
             perbaruiTombolLanjutSubbab1();
@@ -579,6 +682,7 @@
                 fb.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i>Jawaban yang ditempatkan sudah tepat. Pindahkan sisa kartu dari Daftar Persamaan.';
             }
         }
+        sinkronLatihan11.catat(true);
     }
 
     function ulangDragDropPersamaan() {
@@ -595,6 +699,7 @@
 
         document.getElementById('btn-ulang-latihan-11').classList.add('d-none');
         document.getElementById('feedback-drag-persamaan').innerHTML = '';
+        sinkronLatihan11.catat();
     }
 
     function kunciTampilanLatihan11() {
@@ -648,6 +753,7 @@
         el.value = el.value.substring(0, start) + simbol + el.value.substring(end);
         el.focus();
         el.selectionStart = el.selectionEnd = start + simbol.length;
+        sinkronAktivitas11.catat();
     }
 
     function togglePoinBAkt11(selectEl, wadahId, inputId) {
@@ -736,11 +842,13 @@
                 'akt11-3a': s3a.value,
                 'akt11-3b': s3b.value,
             };
-            localStorage.setItem(keyAktivitas11, JSON.stringify({
-                selesai: true,
-                nilai: nilai,
-                jawaban: jawabanTersimpan
-            }));
+            try {
+                localStorage.setItem(keyAktivitas11, JSON.stringify({
+                    selesai: true,
+                    nilai: nilai,
+                    jawaban: jawabanTersimpan
+                }));
+            } catch (e) {}
 
             kunciTampilanAktivitas11(nilai);
             perbaruiTombolLanjutSubbab1();
@@ -749,6 +857,7 @@
             fb.className = 'small fw-semibold ms-2 text-danger';
             fb.innerHTML = `<i class="bi bi-x-circle-fill me-1"></i>Nilai Anda: <strong>${nilai} / 100</strong> (di bawah 70). Silakan tekan <strong>Ulang</strong> untuk memperbaiki jawaban yang masih salah.`;
         }
+        sinkronAktivitas11.catat(true);
     }
 
     function ulangAktivitas11() {
@@ -765,6 +874,7 @@
 
         document.getElementById('btn-ulang-akt11').classList.add('d-none');
         document.getElementById('feedback-aktivitas-11').innerHTML = '';
+        sinkronAktivitas11.catat();
     }
 
     function kunciTampilanAktivitas11(nilai) {
@@ -797,12 +907,12 @@
         fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Aktivitas 1.1 selesai dan tersimpan dengan nilai <strong>${nilai} / 100</strong>! Kunci jawaban telah ditampilkan di atas.`;
     }
 
-    function pulihkanAktivitas11() {
-        const raw = localStorage.getItem(keyAktivitas11);
-        if (!raw) return;
+    function pulihkanAktivitas11(hasil = null) {
+        const raw = hasil ? null : localStorage.getItem(keyAktivitas11);
+        if (!hasil && !raw) return;
 
         try {
-            const data = JSON.parse(raw);
+            const data = hasil || JSON.parse(raw);
             if (data.selesai && data.jawaban) {
                 Object.entries(data.jawaban).forEach(([id, val]) => {
                     const el = document.getElementById(id);
