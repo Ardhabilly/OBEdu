@@ -1696,23 +1696,19 @@
         simpanDraftLat32();
     }
 
-    function normalisasiAngkaObe(str) {
-        let s = String(str ?? '').trim().replace(/\s+/g, '').replace(',', '.');
-        if (s === '') return null;
-        if (/^-?\d+\/-?\d+$/.test(s)) {
-            const [pemb, peny] = s.split('/').map(Number);
-            if (peny === 0) return null;
-            return pemb / peny;
-        }
-        const num = Number(s);
-        return Number.isNaN(num) ? null : num;
+    function cocokAngkaObe(inputVal, kunciVal) {
+        return window.OBEduMath.cocokAngka(inputVal, kunciVal);
     }
 
-    function cocokAngkaObe(inputVal, kunciVal) {
-        const a = normalisasiAngkaObe(inputVal);
-        const b = normalisasiAngkaObe(kunciVal);
-        if (a === null || b === null) return false;
-        return Math.abs(a - b) < 1e-6;
+    function pastikanMathObeSiap(feedbackId) {
+        if (window.OBEduMath?.siap()) return true;
+
+        const fb = document.getElementById(feedbackId);
+        if (fb) {
+            fb.className = 'small fw-semibold text-danger';
+            fb.textContent = 'Komponen matematika belum tersedia. Muat ulang halaman sebelum melanjutkan.';
+        }
+        return false;
     }
 
     function normalisasiNotasiObe(str) {
@@ -1822,6 +1818,9 @@
     }
 
     function periksaLangkahLat32(step) {
+        // Jangan kurangi kesempatan menjawab jika Math.js belum tersedia.
+        if (!pastikanMathObeSiap(`lat32-fb-${step}`)) return;
+
         percobaanIsianLat32[step] = (percobaanIsianLat32[step] || 0) + 1;
         const usaha = percobaanIsianLat32[step];
 
