@@ -1,4 +1,4 @@
-/* Validasi numerik pembelajaran OBEdu menggunakan Math.js 13.2.0. */
+/* Validasi numerik pembelajaran OBEdu menggunakan Math.js 15.3.0. */
 (function (global) {
     'use strict';
 

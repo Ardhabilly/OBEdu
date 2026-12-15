@@ -1,5 +1,5 @@
 /* Run with Node: node --test tests/js/obe-math.test.cjs
- * Prerequisite: mathjs@13.2.0 available in Node's module resolution path.
+ * Prerequisite: mathjs@15.3.0 available in Node's module resolution path.
  * No application build or database is required.
  */
 const test = require('node:test');
@@ -32,7 +32,7 @@ const cases = [
 ];
 
 test('Math.js version and availability', () => {
-    assert.equal(math.version, '13.2.0');
+    assert.equal(math.version, '15.3.0');
     assert.equal(helper.siap(), true);
 });
 
