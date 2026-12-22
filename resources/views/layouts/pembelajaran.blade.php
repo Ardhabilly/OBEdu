@@ -231,6 +231,12 @@
             padding: 1.25rem 1.5rem;
         }
 
+        /* Pertahankan keterbacaan jawaban setelah pilihan dikunci. */
+        .box-aktivitas-modul .form-check-input[type="checkbox"]:disabled,
+        .box-aktivitas-modul .form-check-input[type="checkbox"]:disabled ~ .form-check-label {
+            opacity: 1;
+        }
+
         .kotak-notasi {
             background-color: var(--obe-primary-soft);
             border: 1px solid #c7d2fe;
