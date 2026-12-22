@@ -22,6 +22,15 @@
             padding: 12px 20px;
             font-weight: 700;
         }
+        #eksplorasi-komponen-spl [data-komponen-spl] {
+            display: inline-block;
+            padding-inline: .16em;
+        }
+        #eksplorasi-komponen-spl [data-komponen-spl].bg-warning-subtle {
+            --bs-warning-bg-subtle: #ffd43b;
+            color: #1a1a1a;
+            box-shadow: inset 0 -2px 0 #925500;
+        }
         .input-kecil-spl {
             width: 72px;
             text-align: center;
