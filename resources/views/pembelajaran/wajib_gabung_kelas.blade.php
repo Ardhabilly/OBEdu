@@ -49,9 +49,9 @@
             <form action="{{ route('mahasiswa.gabung_kelas') }}" method="POST" class="mx-auto" style="max-width: 420px;">
                 @csrf
                 <input type="hidden" name="redirect_subbab_id" value="{{ $subbab->id }}">
-                <div class="input-group input-group-lg obe-gabung-kelas mb-3">
-                    <input type="text" name="token_kelas" aria-label="Token kelas" class="form-control text-center fw-bold text-uppercase" placeholder="CONTOH: OBE2026A" required>
-                    <button type="submit" class="btn btn-indigo px-4">
+                <div class="input-group obe-gabung-kelas mb-3">
+                    <input type="text" name="token_kelas" aria-label="Token kelas" class="form-control text-center fw-bold text-uppercase" placeholder="ALJ-{{ date('Y') }}-XXXX" required>
+                    <button type="submit" class="btn btn-indigo px-3 px-lg-4">
                         Gabung & Buka Kuis
                     </button>
                 </div>

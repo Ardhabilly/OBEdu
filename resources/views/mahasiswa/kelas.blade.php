@@ -117,7 +117,7 @@
                 @csrf
                 <label for="token_kelas" class="form-label fw-semibold d-block text-start">Token Kelas</label>
                 <div class="input-group input-group-lg obe-gabung-kelas">
-                    <input type="text" id="token_kelas" name="token_kelas" class="form-control text-center fw-bold text-uppercase" placeholder="ALJ-2026-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                    <input type="text" id="token_kelas" name="token_kelas" class="form-control text-center fw-bold text-uppercase" placeholder="ALJ-{{ date('Y') }}-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
                     <button type="submit" class="btn btn-indigo px-4">Gabung</button>
                 </div>
             </form>
