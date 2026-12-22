@@ -215,7 +215,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-4">
-                            Lengkapi seluruh isian soal A dan B berdasarkan sistem persamaan linear yang diberikan. Pilih jenis SPL pada masing-masing soal sebelum menekan Periksa.
+                            Lengkapilah isian yang kosong pada soal A dan B di bawah ini berdasarkan sistem persamaan linear yang diberikan pada masing-masing soal. Pilihlah jenis SPL pada kedua soal sebelum memeriksa jawaban.
                         </p>
 
                         <div class="row g-4">
@@ -373,7 +373,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-3">
-                            Lengkapi isian dan pilih jenis SPL berdasarkan sistem persamaan linear berikut. Centang pernyataan yang menurut Anda benar (dapat lebih dari satu), lalu tekan Periksa setelah seluruh bagian dijawab.
+                            Perhatikan sistem persamaan linear berikut ini. Tentukan karakteristik pembentukan sistem tersebut dengan melengkapi bagian yang kosong dan mencentang semua pernyataan yang bernilai benar. Jawaban dapat lebih dari satu.
                         </p>
 
                         <p class="obe-petunjuk-geser-spl small text-muted d-md-none"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Geser ke samping jika persamaan belum terlihat seluruhnya.</p>

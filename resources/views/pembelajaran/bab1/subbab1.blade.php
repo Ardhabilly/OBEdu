@@ -177,7 +177,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-3">
-                            Kelompokkan seluruh kartu persamaan ke dalam kategori linear atau non-linear sebelum menekan Periksa. Tarik (<em>drag</em>) setiap kartu ke kotak yang sesuai.
+                            Tentukan apakah setiap persamaan berikut merupakan persamaan linear atau non-linear. Tarik (<em>drag</em>) setiap kartu persamaan dan letakkan (<em>drop</em>) pada kotak yang tepat. Tempatkan semua kartu sebelum memeriksa jawaban.
                             <span class="text-muted small d-block mt-1">(Tips: Anda juga dapat mengklik kartu persamaan lalu mengklik kotak tujuan.)</span>
                         </p>
 
@@ -254,7 +254,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-3">
-                            Tentukan jenis setiap persamaan, lalu lengkapi semua isian yang ditampilkan sebelum menekan Periksa. Jika memilih persamaan non-linear pada soal 2 atau 3, isi juga bagian b. Gunakan tombol simbol di samping kolom jawaban jika diperlukan.
+                            Perhatikan masing-masing persamaan berikut ini. Tentukan apakah persamaan tersebut merupakan persamaan linear atau non-linear, lalu lengkapi bagian yang kosong. Jika memilih Persamaan Non-linear pada soal nomor 2 atau 3, lengkapi juga bagian b.
                         </p>
 
                         <div class="d-flex flex-column gap-4">

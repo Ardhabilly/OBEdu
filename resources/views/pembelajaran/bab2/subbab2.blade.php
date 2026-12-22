@@ -158,7 +158,7 @@
                     </div>
                     <div class="p-4">
                         <p style="text-align: justify;">
-                            Tukarkan dua baris untuk memperoleh angka \(1\) utama pada kolom pertama baris ke-1. Lengkapi seluruh isian sebelum menekan Periksa.
+                            Perhatikan matriks yang diperbesar berikut. Sasaran operasi ini adalah memperoleh angka \(1\) utama pada kolom pertama baris ke-1, mengingat elemen pertamanya saat ini bernilai \(0\). Tentukan dua baris yang harus dipertukarkan, lalu lengkapi seluruh isian.
                         </p>
 
                         <div class="text-center my-3 overflow-auto">
@@ -274,7 +274,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-4" style="text-align: justify;">
-                            Ubahlah elemen pembuka baris ke-2 menjadi angka \(1\) utama. Lengkapi seluruh isian pada kedua soal sebelum menekan Periksa. Gunakan tanda / untuk pecahan, misalnya 2/3.
+                            Perhatikan matriks yang diperbesar pada kedua soal berikut ini. Ubahlah elemen pembuka pada baris ke-2 menjadi angka \(1\) utama dengan melengkapi bagian yang kosong pada setiap langkah penyelesaian. Gunakan tanda / untuk menuliskan pecahan, misalnya 2/3.
                         </p>
 
                         <div class="d-flex flex-column gap-4">
@@ -697,7 +697,7 @@
 
                     <div class="p-4">
                         <p class="mb-3" style="text-align: justify;">
-                            Tentukan notasi OBE dan hasil perhitungan pada setiap soal. Lengkapi seluruh isian pada kelima soal sebelum menekan Periksa. Gunakan tombol simbol di samping kolom notasi jika diperlukan. Nilai minimal untuk menyelesaikan aktivitas adalah 70.
+                            Perhatikan beberapa matriks yang diperbesar berikut ini. Tentukan rumusan OBE yang sesuai untuk setiap matriks dengan melengkapi notasi dan hasil perhitungan pada kelima soal. Gunakan tombol simbol di samping kolom notasi jika diperlukan. Nilai minimal untuk menyelesaikan aktivitas adalah 70.
                         </p>
 
                         <div class="d-flex flex-column gap-4">

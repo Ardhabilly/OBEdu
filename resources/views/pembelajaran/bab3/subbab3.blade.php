@@ -258,7 +258,7 @@
 
                     <div class="p-4">
                         <p class="mb-3" style="text-align: justify;">
-                            Gunakan substitusi balik pada matriks eselon baris dari Subbab 3.2 untuk menentukan solusi SPL empat variabel \((x_1, x_2, x_3, x_4)\). Lengkapi semua isian sebelum menekan Periksa.
+                            Berdasarkan matriks bentuk eselon baris yang diperoleh pada Subbab 3.2, mari terapkan tahap substitusi balik untuk menentukan solusi sistem persamaan linear empat variabel \((x_1, x_2, x_3, x_4)\) dengan melengkapi seluruh isian berikut.
                         </p>
 
                         <div class="text-center my-3 overflow-auto">
@@ -502,7 +502,7 @@
                                  =========================================================== --}}
                             <div class="kartu-fase-gauss" id="akt32-fase-1">
                                 <h6 class="fw-bold text-primary mb-1">Fase 1: Evaluasi Kolom ke-1</h6>
-                                <p class="small text-muted mb-3">Jawab setiap langkah secara berurutan. Lengkapi seluruh isian pada langkah yang sedang dikerjakan sebelum menekan Periksa. Tersedia dua kesempatan untuk setiap pertanyaan atau pemeriksaan isian. Jika isian masih salah pada kesempatan kedua, sistem menampilkan jawaban yang benar agar Anda dapat melanjutkan.</p>
+                                <p class="small text-muted mb-3">Isilah atau pilihlah jawaban yang tepat secara bertahap. Lengkapi isian pada setiap langkah sebelum memeriksa jawaban. Tersedia dua kesempatan untuk setiap pertanyaan atau kelompok isian.</p>
 
                                 <div class="d-flex flex-column gap-3">
                                     {{-- TAHAP 1: Fase 1 - Pertanyaan 1 --}}

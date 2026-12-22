@@ -468,7 +468,7 @@
                             -x & + & 2y & + & 3z & = & 4
                             \end{array}$$
                         </div>
-                        <p class="mb-3">Lengkapi seluruh elemen matriks koefisien \(A\) berdasarkan sistem persamaan di atas, lalu tekan Periksa:</p>
+                        <p class="mb-3">Tentukan matriks koefisien \(A\) dari sistem persamaan di atas dengan melengkapi seluruh elemen yang kosong pada matriks berikut.</p>
 
                         <div class="d-flex align-items-center gap-2 overflow-auto py-1 obe-scroll-matriks">
                             <span class="fw-bold">\(A =\)</span>
@@ -518,7 +518,7 @@
                         </span>
                     </div>
                     <div class="p-4">
-                        <p class="mb-3">Lengkapi seluruh isian pada matriks \(x\) dan \(b\) berdasarkan sistem persamaan yang diberikan, lalu tekan Periksa.</p>
+                        <p class="mb-3">Lengkapi struktur persamaan \(Ax = b\) di bawah ini berdasarkan sistem persamaan yang sedang kita kerjakan. Isilah semua elemen pada \(x\) dan \(b\) sebelum memeriksa jawaban.</p>
 
                         <div class="d-flex flex-wrap align-items-start gap-2 overflow-auto py-1 obe-scroll-matriks">
                             {{-- Matriks A --}}
@@ -597,7 +597,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-4">
-                            Ubahlah SPL menjadi matriks yang diperbesar pada bagian 1, dan matriks yang diperbesar menjadi SPL pada bagian 2. Lengkapi seluruh isian pada kedua bagian sebelum menekan Periksa.
+                            Perhatikan hubungan antara sistem persamaan linear dan representasi matriks berikut ini. Pada bagian 1, ubahlah SPL menjadi matriks yang diperbesar. Pada bagian 2, ubahlah matriks yang diperbesar menjadi SPL. Lengkapi kedua bagian sebelum memeriksa jawaban.
                         </p>
 
                         {{-- Bagian 1: SPL -> Matriks Diperbesar --}}
@@ -877,7 +877,7 @@
                     </div>
                     <div class="p-4">
                         <p class="mb-4">
-                            Lengkapi semua isian SPL dan representasi matriks sesuai bentuk yang diminta pada setiap soal, lalu tekan Periksa.
+                            Perhatikan Sistem Persamaan Linear (SPL) dan representasi matriks berikut ini. Tentukan bentuk matematis yang sesuai untuk masing-masing struktur tersebut dengan melengkapi seluruh bagian yang kosong.
                         </p>
 
                         <ol class="ps-3 d-flex flex-column gap-4 mb-0">

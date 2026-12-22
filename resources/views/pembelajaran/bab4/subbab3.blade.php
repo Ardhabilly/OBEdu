@@ -253,7 +253,7 @@
 
                     <div class="p-4">
                         <p class="mb-3" style="text-align: justify;">
-                            Ubahlah setiap baris matriks dalam <strong>bentuk eselon baris tereduksi</strong> berikut menjadi persamaan linear dengan variabel \(x_1, x_2, x_3, x_4\). Lengkapi seluruh isian sebelum menekan Periksa. Tersedia dua kesempatan menjawab.
+                            Amati matriks yang diperbesar dalam <strong>bentuk eselon baris tereduksi</strong> yang telah Anda peroleh pada simulasi sebelumnya. <strong>Ubahlah kembali</strong> setiap baris matriks tersebut menjadi persamaan linear dengan variabel \(x_1, x_2, x_3, x_4\). Tuliskan nilai setiap variabel pada bagian solusi. Anda memiliki dua kesempatan untuk menjawab.
                         </p>
 
                         <div class="kotak-matriks d-flex flex-wrap justify-content-center align-items-center gap-4 mb-4 overflow-auto">
@@ -362,7 +362,7 @@
                                  =========================================================== --}}
                             <div class="kartu-fase-gauss" id="akt42-fase-4">
                                 <h6 class="fw-bold text-primary mb-1">Fase 4: Evaluasi Kolom ke-3</h6>
-                                <p class="small text-muted mb-3">Jawab setiap langkah secara berurutan. Lengkapi seluruh isian pada langkah yang sedang dikerjakan sebelum menekan Periksa. Tersedia dua kesempatan untuk setiap pertanyaan atau pemeriksaan isian. Jika isian masih salah pada kesempatan kedua, sistem menampilkan jawaban yang benar agar Anda dapat melanjutkan.</p>
+                                <p class="small text-muted mb-3">Isilah atau pilihlah jawaban yang tepat secara bertahap. Lengkapi isian pada setiap langkah sebelum memeriksa jawaban. Tersedia dua kesempatan untuk setiap pertanyaan atau kelompok isian.</p>
 
                                 <div class="d-flex flex-column gap-3">
                                     {{-- LANGKAH 1: Fase 4 - Pertanyaan 1 --}}
