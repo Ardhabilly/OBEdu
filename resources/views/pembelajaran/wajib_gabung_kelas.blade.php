@@ -6,6 +6,28 @@
     @include('pembelajaran.partials.sidebar')
 @endsection
 
+@push('styles')
+<style>
+    @media (max-width: 575.98px) {
+        .obe-gabung-kelas {
+            flex-direction: column;
+        }
+        .obe-gabung-kelas > .form-control,
+        .obe-gabung-kelas > .btn {
+            width: 100%;
+            flex: 0 0 auto;
+            min-height: 44px;
+            font-size: 1rem;
+            border-radius: var(--bs-border-radius-lg) !important;
+        }
+        .obe-gabung-kelas > .btn {
+            margin-top: .5rem;
+            margin-left: 0 !important;
+        }
+    }
+</style>
+@endpush
+
 @section('konten')
     <div class="kartu-materi">
         <div class="header-materi">
@@ -27,8 +49,8 @@
             <form action="{{ route('mahasiswa.gabung_kelas') }}" method="POST" class="mx-auto" style="max-width: 420px;">
                 @csrf
                 <input type="hidden" name="redirect_subbab_id" value="{{ $subbab->id }}">
-                <div class="input-group input-group-lg mb-3">
-                    <input type="text" name="token_kelas" class="form-control text-center fw-bold text-uppercase" placeholder="CONTOH: OBE2026A" required>
+                <div class="input-group input-group-lg obe-gabung-kelas mb-3">
+                    <input type="text" name="token_kelas" aria-label="Token kelas" class="form-control text-center fw-bold text-uppercase" placeholder="CONTOH: OBE2026A" required>
                     <button type="submit" class="btn btn-indigo px-4">
                         Gabung & Buka Kuis
                     </button>
