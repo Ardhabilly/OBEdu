@@ -67,7 +67,10 @@ class MahasiswaController extends Controller
             ->first();
 
         if (!$kelas) {
-            return back()->with('peringatan', 'Token kelas tidak valid atau kelas sudah tidak aktif. Periksa kembali token dari dosen Anda.');
+            return back()->with([
+                'judul_peringatan' => 'Verifikasi Kelas Gagal',
+                'peringatan' => 'Token kelas tidak valid atau kelas sudah tidak aktif. Periksa kembali token yang diberikan oleh dosen Anda.',
+            ]);
         }
 
         auth()->user()->update(['kelas_id' => $kelas->id]);

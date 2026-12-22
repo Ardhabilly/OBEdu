@@ -557,7 +557,11 @@
     @endif
     @if (session('peringatan'))
         <script>
-            Swal.fire({ icon: 'warning', title: 'Akses Dibatasi', text: @json(session('peringatan')) });
+            Swal.fire({
+                icon: 'warning',
+                title: @json(session('judul_peringatan') ?? 'Akses Dibatasi'),
+                text: @json(session('peringatan'))
+            });
         </script>
     @endif
 
