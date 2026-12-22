@@ -427,7 +427,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
+<script src="{{ asset('js/obe-pengerjaan.js') }}?v=2"></script>
 <script>
     const keyLatihan11 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_11';
     const keyAktivitas11 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_11';
@@ -477,17 +477,12 @@
         key: keyLatihan11 + '_sinkron',
         baca: bacaLatihan11,
         pulihkan: terapkanLatihan11,
-        pulihkanLokal: (jawaban = null) => {
-            try {
-                if (jawaban) {
-                    const lama = JSON.parse(localStorage.getItem(keyLatihan11));
-                    const posisi = Object.fromEntries(Object.entries(lama?.penempatan || {})
-                        .flatMap(([zona, ids]) => ids.map(id => [id, zona])));
-                    if (!lama?.selesai || !Object.entries(jawaban).every(([id, zona]) => posisi[id] === zona)) return false;
-                }
-                pulihkanLatihan11();
-                return latihan11Selesai;
-            } catch (e) { return false; }
+        boxId: 'box-latihan-11',
+        bacaLama: () => {
+            const lama = JSON.parse(localStorage.getItem(keyLatihan11));
+            if (!lama?.selesai || !lama.penempatan) return null;
+            return Object.fromEntries(Object.entries(lama.penempatan)
+                .flatMap(([zona, ids]) => ids.map(id => [id, zona])));
         }
     });
     const sinkronAktivitas11 = buatSinkronPengerjaan({
@@ -495,45 +490,16 @@
         key: keyAktivitas11 + '_sinkron',
         baca: bacaAktivitas11,
         pulihkan: terapkanAktivitas11,
-        pulihkanLokal: (jawaban = null) => {
-            try {
-                if (jawaban) {
-                    const lama = JSON.parse(localStorage.getItem(keyAktivitas11));
-                    if (!lama?.selesai || !idsAkt11.every(id => (lama.jawaban?.[id] ?? '') === (jawaban[id] ?? ''))) return false;
-                }
-                pulihkanAktivitas11();
-                return aktivitas11Selesai;
-            } catch (e) { return false; }
-        }
+        boxId: 'box-aktivitas-11',
+        bacaLama: () => jawabanLama(keyAktivitas11)
     });
 
-    document.addEventListener('DOMContentLoaded', async function () {
-        const latihan = document.getElementById('box-latihan-11');
+    document.addEventListener('DOMContentLoaded', function () {
         const aktivitas = document.getElementById('box-aktivitas-11');
-        latihan.inert = aktivitas.inert = true;
-        try {
-            await Promise.all([sinkronLatihan11.mulai(), sinkronAktivitas11.mulai()]);
-        } finally {
-            latihan.inert = aktivitas.inert = false;
-            perbaruiTombolLanjutSubbab1();
-        }
+        mulaiSinkronSubbab([sinkronLatihan11, sinkronAktivitas11], 'btn-selesai-subbab1', perbaruiTombolLanjutSubbab1);
         aktivitas.addEventListener('input', () => sinkronAktivitas11.catat());
         aktivitas.addEventListener('change', () => sinkronAktivitas11.catat());
 
-        // Beri kesempatan menyimpan perubahan terakhir sebelum meninggalkan subbab.
-        const form = document.getElementById('btn-selesai-subbab1').form;
-        form.addEventListener('submit', async event => {
-            event.preventDefault();
-            const tombol = document.getElementById('btn-selesai-subbab1');
-            tombol.disabled = true;
-            const berhasil = await Promise.all([sinkronLatihan11.kirim(), sinkronAktivitas11.kirim()]);
-            if (!berhasil.every(Boolean) || !sinkronLatihan11.terverifikasi() || !sinkronAktivitas11.terverifikasi()) {
-                window.alert('Hasil belum terverifikasi di server. Periksa koneksi atau muat ulang sebelum melanjutkan.');
-                perbaruiTombolLanjutSubbab1();
-                return;
-            }
-            form.submit();
-        });
     });
 
     function perbaruiTombolLanjutSubbab1() {
@@ -658,15 +624,7 @@
         kartuDipilihId = null;
 
         if (jumlahBenar === 6) {
-            latihan11Selesai = true;
-            const penempatan = {};
-            document.querySelectorAll('.zona-drop-persamaan').forEach(zona => {
-                penempatan[zona.id] = Array.from(zona.querySelectorAll('.kartu-drag-persamaan')).map(k => k.id);
-            });
-            try { localStorage.setItem(keyLatihan11, JSON.stringify({ selesai: true, penempatan: penempatan })); } catch (e) {}
-
-            kunciTampilanLatihan11();
-            perbaruiTombolLanjutSubbab1();
+            return sinkronLatihan11.konfirmasi();
         } else {
             if (adaSalahDiZona) {
                 btnUlang.classList.remove('d-none');
@@ -713,29 +671,6 @@
         fb.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Latihan selesai dan jawaban tersimpan! Seluruh persamaan berhasil diklasifikasikan dengan tepat.';
     }
 
-    function pulihkanLatihan11() {
-        const raw = localStorage.getItem(keyLatihan11);
-        if (!raw) return;
-
-        try {
-            const data = JSON.parse(raw);
-            if (data.selesai && data.penempatan) {
-                Object.entries(data.penempatan).forEach(([zonaId, ids]) => {
-                    const zona = document.getElementById(zonaId);
-                    if (zona && Array.isArray(ids)) {
-                        ids.forEach(id => {
-                            const kartu = document.getElementById(id);
-                            if (kartu) zona.appendChild(kartu);
-                        });
-                    }
-                });
-                latihan11Selesai = true;
-                kunciTampilanLatihan11();
-            }
-        } catch (e) {
-            localStorage.removeItem(keyLatihan11);
-        }
-    }
 
     /* =====================================================================
        BAGIAN 2: AKTIVITAS 1.1 (DENGAN NILAI & KUNCI JAWABAN)
@@ -828,25 +763,7 @@
         const btnUlang = document.getElementById('btn-ulang-akt11');
 
         if (nilai >= 70) {
-            aktivitas11Selesai = true;
-            const jawabanTersimpan = {
-                'akt11-1a': s1a.value,
-                'akt11-1b': s1b.value,
-                'akt11-2a': s2a.value,
-                'akt11-2b': s2b.value,
-                'akt11-3a': s3a.value,
-                'akt11-3b': s3b.value,
-            };
-            try {
-                localStorage.setItem(keyAktivitas11, JSON.stringify({
-                    selesai: true,
-                    nilai: nilai,
-                    jawaban: jawabanTersimpan
-                }));
-            } catch (e) {}
-
-            kunciTampilanAktivitas11(nilai);
-            perbaruiTombolLanjutSubbab1();
+            return sinkronAktivitas11.konfirmasi();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
@@ -902,42 +819,24 @@
         fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Aktivitas 1.1 selesai dan tersimpan dengan nilai <strong>${nilai} / 100</strong>! Kunci jawaban telah ditampilkan di atas.`;
     }
 
-    function pulihkanAktivitas11(hasil = null) {
-        const raw = hasil ? null : localStorage.getItem(keyAktivitas11);
-        if (!hasil && !raw) return;
+    function pulihkanAktivitas11(data) {
+        // Tandai warna masing-masing jawaban tersimpan
+        const s1a = document.getElementById('akt11-1a');
+        const s1b = document.getElementById('akt11-1b');
+        const s2a = document.getElementById('akt11-2a');
+        const s2b = document.getElementById('akt11-2b');
+        const s3a = document.getElementById('akt11-3a');
+        const s3b = document.getElementById('akt11-3b');
 
-        try {
-            const data = hasil || JSON.parse(raw);
-            if (data.selesai && data.jawaban) {
-                Object.entries(data.jawaban).forEach(([id, val]) => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = val;
-                });
+        tandaiInputAkt11(s1a, s1a.value === 'Persamaan Linear');
+        tandaiInputAkt11(s1b, ['1', 'satu'].includes(s1b.value.trim().toLowerCase()));
+        tandaiInputAkt11(s2a, s2a.value === 'Persamaan Non-linear');
+        tandaiInputAkt11(s2b, ['3√y', '3\\sqrt{y}', '3akary', '√y', '\\sqrt{y}', 'akary', '3y^(1/2)', 'y^(1/2)'].includes(s2b.value.replace(/\s+/g, '').toLowerCase()));
+        tandaiInputAkt11(s3a, s3a.value === 'Persamaan Non-linear');
+        tandaiInputAkt11(s3b, ['xy', 'yx'].includes(s3b.value.replace(/\s+/g, '').toLowerCase()));
 
-                togglePoinBAkt11(document.getElementById('akt11-2a'), 'wadah-akt11-2b', 'akt11-2b');
-                togglePoinBAkt11(document.getElementById('akt11-3a'), 'wadah-akt11-3b', 'akt11-3b');
-
-                // Tandai warna masing-masing jawaban tersimpan
-                const s1a = document.getElementById('akt11-1a');
-                const s1b = document.getElementById('akt11-1b');
-                const s2a = document.getElementById('akt11-2a');
-                const s2b = document.getElementById('akt11-2b');
-                const s3a = document.getElementById('akt11-3a');
-                const s3b = document.getElementById('akt11-3b');
-
-                tandaiInputAkt11(s1a, s1a.value === 'Persamaan Linear');
-                tandaiInputAkt11(s1b, ['1', 'satu'].includes(s1b.value.trim().toLowerCase()));
-                tandaiInputAkt11(s2a, s2a.value === 'Persamaan Non-linear');
-                tandaiInputAkt11(s2b, ['3√y', '3\\sqrt{y}', '3akary', '√y', '\\sqrt{y}', 'akary', '3y^(1/2)', 'y^(1/2)'].includes(s2b.value.replace(/\s+/g, '').toLowerCase()));
-                tandaiInputAkt11(s3a, s3a.value === 'Persamaan Non-linear');
-                tandaiInputAkt11(s3b, ['xy', 'yx'].includes(s3b.value.replace(/\s+/g, '').toLowerCase()));
-
-                aktivitas11Selesai = true;
-                kunciTampilanAktivitas11(data.nilai ?? 100);
-            }
-        } catch (e) {
-            localStorage.removeItem(keyAktivitas11);
-        }
+        aktivitas11Selesai = true;
+        kunciTampilanAktivitas11(data.nilai ?? 100);
     }
 </script>
 

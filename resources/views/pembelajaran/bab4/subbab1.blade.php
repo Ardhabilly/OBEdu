@@ -240,7 +240,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
+<script src="{{ asset('js/obe-pengerjaan.js') }}?v=2"></script>
 <script>
     const keyLat41 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_41';
     let lat41Selesai = false;
@@ -275,33 +275,19 @@
         key: keyLat41 + '_sinkron',
         baca: bacaLatihan41,
         pulihkan: terapkanLatihan41,
-        pulihkanLokal: (jawaban = null) => {
-            try {
-                const data = JSON.parse(localStorage.getItem(keyLat41));
-                if (data === true) {
-                    const lama = { A: 'tereduksi', B: 'bukan', C: 'tereduksi', D: 'bukan', E: 'tereduksi' };
-                    if (jawaban && !Object.keys(lama).every(id => lama[id] === jawaban[id])) return false;
-                    terapkanLatihan41(lama, { selesai: true });
-                    return lat41Selesai;
-                }
-                if (!data?.selesai || !data.jawaban) return false;
-                if (jawaban && !['A', 'B', 'C', 'D', 'E'].every(id => data.jawaban[id] === jawaban[id])) return false;
-                terapkanLatihan41(data.jawaban, data);
-                return lat41Selesai;
-            } catch (e) { return false; }
+        boxId: 'box-latihan-41',
+        bacaLama: () => {
+            if (localStorage.getItem(keyLat41) === 'true') {
+                return { A: 'tereduksi', B: 'bukan', C: 'tereduksi', D: 'bukan', E: 'tereduksi' };
+            }
+            return jawabanLama(keyLat41);
         }
     });
 
-    document.addEventListener('DOMContentLoaded', async function () {
-        const box = document.getElementById('box-latihan-41');
-        box.inert = true;
-        try {
-            await mulaiSinkronSubbab([sinkronLat41], 'btn-selesai-subbab41', () => {
-                document.getElementById('btn-selesai-subbab41').disabled = !lat41Selesai;
-            });
-        } finally {
-            box.inert = false;
-        }
+    document.addEventListener('DOMContentLoaded', function () {
+        mulaiSinkronSubbab([sinkronLat41], 'btn-selesai-subbab41', () => {
+            document.getElementById('btn-selesai-subbab41').disabled = !lat41Selesai;
+        });
     });
 
     function mulaiDrag41(ev) {
@@ -444,9 +430,7 @@
         }
 
         if (semuaBenar) {
-            lat41Selesai = true;
-            try { localStorage.setItem(keyLat41, JSON.stringify({ selesai: true, jawaban: bacaLatihan41() })); } catch (e) {}
-            kunciTampilanLatihan41();
+            return sinkronLat41.konfirmasi();
         } else {
             document.getElementById('btn-ulang-lat-41').classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';

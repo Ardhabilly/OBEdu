@@ -1052,7 +1052,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
+<script src="{{ asset('js/obe-pengerjaan.js') }}?v=2"></script>
 <script>
     const uid = '{{ auth()->id() }}';
     const sid = '{{ $subbab->id }}';
@@ -1140,40 +1140,35 @@
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan', 'blok' => 'langkah'])) }},
         key: keyLangkah14,
         boxId: 'box-langkah-14',
-        pulihkanHasil: hasil => { validasiLangkah14(); status14.langkah = true; kunciTampilanLangkah14(); },
-        selesai: () => status14.langkah
+        pulihkanHasil: hasil => { validasiLangkah14(); status14.langkah = true; kunciTampilanLangkah14(); }
     });
 
     const sinkronLat14A = buatSinkronIsian({
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan', 'blok' => 'latA'])) }},
         key: keyLat14A,
         boxId: 'box-lat14-a',
-        pulihkanHasil: hasil => { validasiLat14A(); status14.latA = true; kunciTampilanLat14A(); },
-        selesai: () => status14.latA
+        pulihkanHasil: hasil => { validasiLat14A(); status14.latA = true; kunciTampilanLat14A(); }
     });
 
     const sinkronLat14B = buatSinkronIsian({
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan', 'blok' => 'latB'])) }},
         key: keyLat14B,
         boxId: 'box-lat14-b',
-        pulihkanHasil: hasil => { validasiLat14B(); status14.latB = true; kunciTampilanLat14B(); },
-        selesai: () => status14.latB
+        pulihkanHasil: hasil => { validasiLat14B(); status14.latB = true; kunciTampilanLat14B(); }
     });
 
     const sinkronLat14C = buatSinkronIsian({
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan', 'blok' => 'latC'])) }},
         key: keyLat14C,
         boxId: 'box-lat14-c',
-        pulihkanHasil: hasil => { validasiLat14C(); status14.latC = true; kunciTampilanLat14C(); },
-        selesai: () => status14.latC
+        pulihkanHasil: hasil => { validasiLat14C(); status14.latC = true; kunciTampilanLat14C(); }
     });
 
     const sinkronAkt14 = buatSinkronIsian({
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'aktivitas'])) }},
         key: keyAkt14,
         boxId: 'box-aktivitas-14',
-        pulihkanHasil: hasil => { hitungNilaiAkt14(); status14.akt = true; kunciTampilanAkt14(hasil.nilai); },
-        selesai: () => status14.akt
+        pulihkanHasil: hasil => { hitungNilaiAkt14(); status14.akt = true; kunciTampilanAkt14(hasil.nilai); }
     });
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -1236,12 +1231,7 @@
         const inputs = ['l3-kiri', ...Object.keys(kunciLangkahExact)].map(id => document.getElementById(id));
         if (!isianLengkap(inputs, 'feedback-langkah-14')) return;
         if (validasiLangkah14()) {
-            status14.langkah = true;
-            const jawaban = { 'l3-kiri': document.getElementById('l3-kiri').value };
-            Object.keys(kunciLangkahExact).forEach(id => jawaban[id] = document.getElementById(id).value);
-            try { localStorage.setItem(keyLangkah14, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
-            kunciTampilanLangkah14();
-            perbaruiTombolLanjutSubbab4();
+            return sinkronLangkah14.konfirmasi();
         } else {
             document.getElementById('btn-ulang-langkah-14').classList.remove('d-none');
             const fb = document.getElementById('feedback-langkah-14');
@@ -1295,12 +1285,7 @@
         const inputs = Object.keys(kunciLatAExact).map(id => document.getElementById(id));
         if (!isianLengkap(inputs, 'feedback-lat14-a')) return;
         if (validasiLat14A()) {
-            status14.latA = true;
-            const jawaban = {};
-            Object.keys(kunciLatAExact).forEach(id => jawaban[id] = document.getElementById(id).value);
-            try { localStorage.setItem(keyLat14A, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
-            kunciTampilanLat14A();
-            perbaruiTombolLanjutSubbab4();
+            return sinkronLat14A.konfirmasi();
         } else {
             document.getElementById('btn-ulang-lat14-a').classList.remove('d-none');
             const fb = document.getElementById('feedback-lat14-a');
@@ -1351,12 +1336,7 @@
         const inputs = Object.keys(kunciLatBExact).map(id => document.getElementById(id));
         if (!isianLengkap(inputs, 'feedback-lat14-b')) return;
         if (validasiLat14B()) {
-            status14.latB = true;
-            const jawaban = {};
-            Object.keys(kunciLatBExact).forEach(id => jawaban[id] = document.getElementById(id).value);
-            try { localStorage.setItem(keyLat14B, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
-            kunciTampilanLat14B();
-            perbaruiTombolLanjutSubbab4();
+            return sinkronLat14B.konfirmasi();
         } else {
             document.getElementById('btn-ulang-lat14-b').classList.remove('d-none');
             const fb = document.getElementById('feedback-lat14-b');
@@ -1410,14 +1390,7 @@
         const inputs = [...Object.keys(kunciLatCMatriks), ...Object.keys(kunciLatCPersamaan)].map(id => document.getElementById(id));
         if (!isianLengkap(inputs, 'feedback-lat14-c')) return;
         if (validasiLat14C()) {
-            status14.latC = true;
-            const jawaban = {};
-            [...Object.keys(kunciLatCMatriks), ...Object.keys(kunciLatCPersamaan)].forEach(id => {
-                jawaban[id] = document.getElementById(id).value;
-            });
-            try { localStorage.setItem(keyLat14C, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
-            kunciTampilanLat14C();
-            perbaruiTombolLanjutSubbab4();
+            return sinkronLat14C.konfirmasi();
         } else {
             document.getElementById('btn-ulang-lat14-c').classList.remove('d-none');
             const fb = document.getElementById('feedback-lat14-c');
@@ -1483,15 +1456,7 @@
         const btnUlang = document.getElementById('btn-ulang-akt14');
 
         if (nilai >= 70) {
-            status14.akt = true;
-            const jawaban = {};
-            [...Object.keys(kunciAkt14Matriks), ...Object.keys(kunciAkt14Persamaan)].forEach(id => {
-                jawaban[id] = document.getElementById(id).value;
-            });
-            try { localStorage.setItem(keyAkt14, JSON.stringify({ selesai: true, nilai, jawaban })); } catch (e) {}
-
-            kunciTampilanAkt14(nilai);
-            perbaruiTombolLanjutSubbab4();
+            return sinkronAkt14.konfirmasi();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';

@@ -404,7 +404,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
+<script src="{{ asset('js/obe-pengerjaan.js') }}?v=2"></script>
 <script src="https://www.geogebra.org/apps/deployggb.js"></script>
 <script>
     const keyLatihan13 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_13';
@@ -529,16 +529,14 @@
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan'])) }},
         key: keyLatihan13,
         boxId: 'box-latihan-13',
-        pulihkanHasil: hasil => { validasiLatihan13(); latihan13Selesai = true; kunciTampilanLatihan13(); },
-        selesai: () => latihan13Selesai
+        pulihkanHasil: hasil => { validasiLatihan13(); latihan13Selesai = true; kunciTampilanLatihan13(); }
     });
 
     const sinkronAktivitas13 = buatSinkronIsian({
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'aktivitas'])) }},
         key: keyAktivitas13,
         boxId: 'box-aktivitas-13',
-        pulihkanHasil: hasil => { hitungNilaiAktivitas13(); aktivitas13Selesai = true; kunciTampilanAktivitas13(hasil.nilai); },
-        selesai: () => aktivitas13Selesai
+        pulihkanHasil: hasil => { hitungNilaiAktivitas13(); aktivitas13Selesai = true; kunciTampilanAktivitas13(hasil.nilai); }
     });
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -632,17 +630,7 @@
         const btnUlang = document.getElementById('btn-ulang-latihan-13');
 
         if (semuaBenar) {
-            latihan13Selesai = true;
-            const jawaban = {
-                'lat13-1': document.getElementById('lat13-1').value,
-                'lat13-2': document.getElementById('lat13-2').value,
-                'lat13-3': document.getElementById('lat13-3').value,
-                'cek': Array.from(document.querySelectorAll('.lat13-cek:checked')).map(cb => cb.value)
-            };
-            try { localStorage.setItem(keyLatihan13, JSON.stringify({ selesai: true, jawaban: jawaban })); } catch (e) {}
-
-            kunciTampilanLatihan13();
-            perbaruiTombolLanjutSubbab3();
+            return sinkronLatihan13.konfirmasi();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
@@ -746,23 +734,7 @@
         const btnUlang = document.getElementById('btn-ulang-akt13');
 
         if (nilai >= 70) {
-            aktivitas13Selesai = true;
-            const jawaban = {
-                'akt13-1a': document.getElementById('akt13-1a').value,
-                'akt13-1b': document.getElementById('akt13-1b').value,
-                'akt13-2a': document.getElementById('akt13-2a').value,
-                'akt13-2b': document.getElementById('akt13-2b').value,
-                'akt13-3': document.getElementById('akt13-3').value,
-                'cek': Array.from(document.querySelectorAll('.akt13-cek:checked')).map(cb => cb.value)
-            };
-            try { localStorage.setItem(keyAktivitas13, JSON.stringify({
-                selesai: true,
-                nilai: nilai,
-                jawaban: jawaban
-            })); } catch (e) {}
-
-            kunciTampilanAktivitas13(nilai);
-            perbaruiTombolLanjutSubbab3();
+            return sinkronAktivitas13.konfirmasi();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';

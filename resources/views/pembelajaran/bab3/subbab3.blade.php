@@ -1333,7 +1333,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
+<script src="{{ asset('js/obe-pengerjaan.js') }}?v=2"></script>
 <script>
     const keyLat33 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_33';
     const keyAkt32 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_32';
@@ -1443,8 +1443,7 @@
         pulihkanHasil: () => {
             lat33Selesai = true;
             kunciLatihan33();
-        },
-        selesai: () => lat33Selesai
+        }
     });
 
     const sinkronAkt32 = buatSinkronBertahap({
@@ -1455,7 +1454,8 @@
         total: totalTahapAkt32,
         aktif: () => tahapAktifAkt32,
         selesai: () => akt32Selesai || selesaiBelumLulusAkt32,
-        periksaIsian: periksaLangkahAkt32
+        periksaIsian: periksaLangkahAkt32,
+        saatTuntas: hasil => kunciSelesaiAkt32(hasil.nilai)
     });
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -1580,7 +1580,7 @@
         const btn = document.getElementById('btn-selesai-subbab33');
         if (!btn) return;
 
-        if (lat33Selesai && akt32Selesai) {
+        if (sinkronLat33.terverifikasi() && sinkronAkt32.terverifikasi()) {
             btn.disabled = false;
             btn.className = 'btn btn-success rounded-3 fw-semibold px-4';
             btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Tandai Selesai & Lanjut';
@@ -1660,12 +1660,7 @@
         });
 
         if (semuaBenar) {
-            lat33Selesai = true;
-            const jawaban = Object.fromEntries(Array.from(inputs).map(inp => [inp.id, inp.value]));
-            try { localStorage.setItem(keyLat33, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
-            sinkronLat33.catat(true);
-            kunciLatihan33();
-            perbaruiTombolLanjutSubbab33();
+            return sinkronLat33.konfirmasi();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
@@ -1868,18 +1863,14 @@
         }
 
         const nilai = Math.round((poinBenar / totalButir) * 100);
-        const badgeNilai = document.getElementById('badge-nilai-akt32');
-        badgeNilai.textContent = `Nilai: ${nilai} / 100`;
-        badgeNilai.classList.remove('d-none');
-
         const fb = document.getElementById('feedback-aktivitas-32');
 
         if (nilai >= 70) {
-            akt32Selesai = true;
-            kunciSelesaiAkt32(nilai);
-            sinkronAkt32.catat(true);
-            perbaruiTombolLanjutSubbab33();
+            sinkronAkt32.konfirmasi();
         } else {
+            const badgeNilai = document.getElementById('badge-nilai-akt32');
+            badgeNilai.textContent = `Nilai: ${nilai} / 100`;
+            badgeNilai.classList.remove('d-none');
             selesaiBelumLulusAkt32 = true;
             nilaiBelumLulusAkt32 = nilai;
             document.getElementById('btn-ulang-akt32').classList.remove('d-none');
@@ -1891,6 +1882,7 @@
     }
 
     function kunciSelesaiAkt32(nilai) {
+        akt32Selesai = true;
         document.getElementById('progres-akt-32').textContent = `Tahap ${totalTahapAkt32} / ${totalTahapAkt32}`;
         const badgeNilai = document.getElementById('badge-nilai-akt32');
         badgeNilai.textContent = `Nilai: ${nilai} / 100`;

@@ -1297,7 +1297,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
+<script src="{{ asset('js/obe-pengerjaan.js') }}?v=2"></script>
 <script>
     const keyLat32 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_32';
     const KUNCI_MINIMIZE_MATRIKS_LAT32 = 'obe_matriks_acuan_minimized_s{{ $subbab->id }}_32';
@@ -1440,7 +1440,8 @@
         total: totalLangkahLat32,
         aktif: () => langkahAktifLat32,
         selesai: () => lat32Selesai,
-        periksaIsian: periksaLangkahLat32
+        periksaIsian: periksaLangkahLat32,
+        saatTuntas: kunciSelesaiLat32
     });
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -1747,12 +1748,11 @@
     }
 
     function selesaikanSemuaLat32() {
-        lat32Selesai = true;
-        kunciSelesaiLat32();
-        sinkronLat32.catat(true);
+        sinkronLat32.konfirmasi();
     }
 
     function kunciSelesaiLat32() {
+        lat32Selesai = true;
         document.getElementById('progres-lat-32').textContent = `Langkah ${totalLangkahLat32} / ${totalLangkahLat32}`;
         document.getElementById('badge-lat-32').classList.remove('d-none');
         document.querySelectorAll('.bilah-simbol-obe').forEach(el => el.classList.add('d-none'));

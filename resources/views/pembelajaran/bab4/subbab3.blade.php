@@ -842,7 +842,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
+<script src="{{ asset('js/obe-pengerjaan.js') }}?v=2"></script>
 <script>
     const keySolusi43 = 'obe_solusi_u{{ auth()->id() }}_s{{ $subbab->id }}_43';
     const keyAkt42 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_42';
@@ -934,7 +934,8 @@
         total: 1,
         aktif: () => 1,
         selesai: () => solusi43Selesai,
-        periksaIsian: periksaSolusi43
+        periksaIsian: periksaSolusi43,
+        saatTuntas: kunciTampilanSolusi43
     });
 
     const sinkronAkt42 = buatSinkronBertahap({
@@ -945,7 +946,8 @@
         total: totalLangkahAkt42,
         aktif: () => langkahAktifAkt42,
         selesai: () => akt42Selesai || selesaiBelumLulusAkt42,
-        periksaIsian: periksaLangkahAkt42
+        periksaIsian: periksaLangkahAkt42,
+        saatTuntas: hasil => kunciSelesaiAkt42(hasil.nilai)
     });
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -1161,19 +1163,17 @@
 
         if (semuaBenar) {
             solusi43Selesai = true;
-            kunciTampilanSolusi43();
-            perbaruiStatusTombolLanjut43();
+            fb.innerHTML = '';
         } else if (percobaanSolusi43 === 1) {
             fb.className = 'small fw-semibold ms-1 text-danger';
             fb.innerHTML = '<i class="bi bi-exclamation-circle-fill me-1"></i>Masih ada isian yang belum tepat (ditandai merah). Silakan perbaiki (kesempatan ke-2).';
         } else {
             solusi43Selesai = true;
-            kunciTampilanSolusi43();
-            perbaruiStatusTombolLanjut43();
             fb.className = 'small fw-semibold ms-1 text-primary';
             fb.innerHTML = '<i class="bi bi-info-circle-fill me-1"></i>Kesempatan ke-2 selesai. Nilai pada kotak telah dilengkapi sesuai kunci jawaban.';
         }
-        sinkronSolusi43.catat(solusi43Selesai);
+        if (solusi43Selesai) sinkronSolusi43.konfirmasi();
+        else sinkronSolusi43.catat();
     }
 
     function kunciTampilanSolusi43() {
@@ -1390,18 +1390,14 @@
         }
 
         const nilai = Math.round((poinBenar / totalButir) * 100);
-        const badgeNilai = document.getElementById('badge-nilai-akt42');
-        badgeNilai.textContent = `Nilai: ${nilai} / 100`;
-        badgeNilai.classList.remove('d-none');
-
         const statusAkhir = document.getElementById('status-akhir-akt42');
 
         if (nilai >= 70) {
-            akt42Selesai = true;
-            kunciSelesaiAkt42(nilai);
-            sinkronAkt42.catat(true);
-            perbaruiStatusTombolLanjut43();
+            sinkronAkt42.konfirmasi();
         } else {
+            const badgeNilai = document.getElementById('badge-nilai-akt42');
+            badgeNilai.textContent = `Nilai: ${nilai} / 100`;
+            badgeNilai.classList.remove('d-none');
             selesaiBelumLulusAkt42 = true;
             nilaiBelumLulusAkt42 = nilai;
             document.getElementById('btn-reset-akt42').classList.remove('d-none');
@@ -1413,6 +1409,7 @@
     }
 
     function kunciSelesaiAkt42(nilai) {
+        akt42Selesai = true;
         document.getElementById('progres-akt-42').textContent = `Langkah ${totalLangkahAkt42} / ${totalLangkahAkt42}`;
         const badgeNilai = document.getElementById('badge-nilai-akt42');
         badgeNilai.textContent = `Nilai: ${nilai} / 100`;
@@ -1438,7 +1435,7 @@
         const btnLanjut = document.getElementById('btn-selesai-subbab43');
         if (!btnLanjut) return;
 
-        if (solusi43Selesai && akt42Selesai) {
+        if (sinkronSolusi43.terverifikasi() && sinkronAkt42.terverifikasi()) {
             btnLanjut.disabled = false;
             btnLanjut.className = 'btn btn-success rounded-3 fw-semibold px-4';
             btnLanjut.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Tandai Selesai & Lanjut';

@@ -477,7 +477,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
+<script src="{{ asset('js/obe-pengerjaan.js') }}?v=2"></script>
 <script>
     const keyLatihan12 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_12';
     const keyAktivitas12 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_12';
@@ -504,16 +504,14 @@
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'latihan'])) }},
         key: keyLatihan12,
         boxId: 'box-latihan-12',
-        pulihkanHasil: hasil => { validasiSemuaLatihan12(); latihan12Selesai = true; kunciTampilanLatihan12(); },
-        selesai: () => latihan12Selesai
+        pulihkanHasil: hasil => { validasiSemuaLatihan12(); latihan12Selesai = true; kunciTampilanLatihan12(); }
     });
 
     const sinkronAktivitas12 = buatSinkronIsian({
         url: {{ \Illuminate\Support\Js::from(route('pembelajaran.pengerjaan.ambil', ['subbab' => $subbab->id, 'jenis' => 'aktivitas'])) }},
         key: keyAktivitas12,
         boxId: 'box-aktivitas-12',
-        pulihkanHasil: hasil => { hitungDanTandaiAktivitas12(); aktivitas12Selesai = true; kunciTampilanAktivitas12(hasil.nilai); },
-        selesai: () => aktivitas12Selesai
+        pulihkanHasil: hasil => { hitungDanTandaiAktivitas12(); aktivitas12Selesai = true; kunciTampilanAktivitas12(hasil.nilai); }
     });
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -609,15 +607,7 @@
         const btnUlang = document.getElementById('btn-ulang-latihan-12');
 
         if (semuaBenar) {
-            latihan12Selesai = true;
-            const jawabanTersimpan = {};
-            document.querySelectorAll('[id^="latA-"], [id^="latB-"]').forEach(el => {
-                jawabanTersimpan[el.id] = el.value;
-            });
-            try { localStorage.setItem(keyLatihan12, JSON.stringify({ selesai: true, jawaban: jawabanTersimpan })); } catch (e) {}
-
-            kunciTampilanLatihan12();
-            perbaruiTombolLanjutSubbab2();
+            return sinkronLatihan12.konfirmasi();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
@@ -712,24 +702,7 @@
         const btnUlang = document.getElementById('btn-ulang-akt12');
 
         if (nilai >= 70) {
-            aktivitas12Selesai = true;
-            const jawabanTersimpan = {
-                'akt12-baris': document.getElementById('akt12-baris').value,
-                'akt12-kolom': document.getElementById('akt12-kolom').value,
-                'akt12-ordo': document.getElementById('akt12-ordo').value,
-                'akt12-pers1': document.getElementById('akt12-pers1').value,
-                'akt12-pers2': document.getElementById('akt12-pers2').value,
-                'akt12-jenis': document.getElementById('akt12-jenis').value,
-                'cek': Array.from(document.querySelectorAll('.akt12-cek:checked')).map(cb => cb.value)
-            };
-            try { localStorage.setItem(keyAktivitas12, JSON.stringify({
-                selesai: true,
-                nilai: nilai,
-                jawaban: jawabanTersimpan
-            })); } catch (e) {}
-
-            kunciTampilanAktivitas12(nilai);
-            perbaruiTombolLanjutSubbab2();
+            return sinkronAktivitas12.konfirmasi();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';

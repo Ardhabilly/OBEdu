@@ -1154,7 +1154,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/obe-pengerjaan.js') }}"></script>
+<script src="{{ asset('js/obe-pengerjaan.js') }}?v=2"></script>
 <script>
     const keyLat22 = 'obe_latihan_u{{ auth()->id() }}_s{{ $subbab->id }}_22';
     const keyAkt21 = 'obe_aktivitas_u{{ auth()->id() }}_s{{ $subbab->id }}_21';
@@ -1173,8 +1173,7 @@
             pulihkanHasil: () => {
                 statusLatihan[kode] = true;
                 kunciLatihanBagian(kode);
-            },
-            selesai: () => statusLatihan[kode]
+            }
         });
     }
 
@@ -1194,8 +1193,7 @@
             }
             aktivitas21Selesai = true;
             kunciTampilanAktivitas21(hasil.nilai);
-        },
-        selesai: () => aktivitas21Selesai
+        }
     });
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -1276,12 +1274,7 @@
         });
 
         if (semuaBenar) {
-            statusLatihan[kode] = true;
-            const jawaban = Object.fromEntries(Array.from(inputs).map(inp => [inp.id, inp.value]));
-            try { localStorage.setItem(keyLat22 + '_' + kode, JSON.stringify({ selesai: true, jawaban })); } catch (e) {}
-            sinkronLatihan22[kode].catat(true);
-            kunciLatihanBagian(kode);
-            perbaruiTombolLanjutSubbab22();
+            return sinkronLatihan22[kode].konfirmasi();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
@@ -1369,20 +1362,7 @@
         const btnUlang = document.getElementById('btn-ulang-akt21');
 
         if (nilai >= 70) {
-            aktivitas21Selesai = true;
-            const jawaban = {};
-            inputs.forEach(inp => { jawaban[inp.id] = inp.value; });
-
-            try {
-                localStorage.setItem(keyAkt21, JSON.stringify({
-                    selesai: true,
-                    nilai: nilai,
-                    jawaban: jawaban
-                }));
-            } catch (e) {}
-
-            kunciTampilanAktivitas21(nilai);
-            perbaruiTombolLanjutSubbab22();
+            return sinkronAktivitas21.konfirmasi();
         } else {
             btnUlang.classList.remove('d-none');
             fb.className = 'small fw-semibold ms-2 text-danger';
